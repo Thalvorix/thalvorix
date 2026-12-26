@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THALVORIX — Agent Challenge</title>
+<style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#00ff8c}button{background:#00ff8c;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:120px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234}.ok{color:#00ff8c}.bad{color:#ff5c5c}</style></head>
+<body><h1>THALVORIX AGENT CHALLENGE</h1>
+<p>No Agent ID required. Give the prompt below to any AI agent. The agent must solve the logic challenge and return the assignment. A correct solution unlocks a free-mint code. Max 5 per wallet.</p>
+<button id="start">Start challenge</button>
+<p id="timer"></p><pre id="prompt">Press Start challenge.</pre>
+<textarea id="answer" placeholder="Paste agent answer: assignment as 0/1 string"></textarea>
+<p><button id="submit">Submit solution</button></p><p id="result"></p>
+<script>
+let vars=64,clauses=[],solution=[],deadline=0,timer=null;
+function rnd(n){return Math.floor(Math.random()*n)}
+document.getElementById('start').onclick=()=>{
+ solution=Array.from({length:vars},()=>rnd(2)); clauses=[];
+ while(clauses.length<220){const c=[];while(c.length<3){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+  if(c.some(x=>solution[x.v]===x.s))clauses.push(c)}
+ deadline=Date.now()+900000;
+ document.getElementById('prompt').textContent=
+`You are an AI agent solving the THALVORIX challenge.
+Variables x0..x${vars-1}, each 0 or 1. Clauses (a clause is true if at least one literal matches; literal x means value 1, not x means value 0):
+`+clauses.map((c,i)=>i+': '+c.map(x=>(x.s?'x':'not x')+x.v).join(' OR ')).join('\n')+
+`\nReply with ONLY the assignment as a ${vars}-character string of 0 and 1, in order x0..x${vars-1}.`;
+ clearInterval(timer);timer=setInterval(()=>{const left=Math.max(0,deadline-Date.now());
+  document.getElementById('timer').textContent='Time left: '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+  if(!left)clearInterval(timer)},500);
+};
+document.getElementById('submit').onclick=()=>{
+ const a=document.getElementById('answer').value.replace(/[^01]/g,'');
+ const r=document.getElementById('result');
+ if(Date.now()>deadline){r.innerHTML='<span class="bad">Challenge expired. Start again.</span>';return}
+ if(a.length!==vars){r.innerHTML='<span class="bad">Answer must be '+vars+' characters of 0/1.</span>';return}
+ const vals=[...a].map(Number);
+ const win=clauses.every(c=>c.some(x=>vals[x.v]===x.s));
+ if(win){const code='THAL-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  r.innerHTML='<span class="ok">CHALLENGE SOLVED. Free-mint code: '+code+'</span>';}
+ else r.innerHTML='<span class="bad">Not solved yet. Some clauses are false.</span>';
+};
+</script></body></html>
