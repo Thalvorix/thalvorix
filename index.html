@@ -111,6 +111,7 @@ h2{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,5vw,48px);margin:
 .status-msg{font-size:14px;line-height:1.6;margin-top:16px;min-height:22px;color:var(--muted);word-break:break-word}
 .status-msg.ok{color:var(--lime)}
 .status-msg.err{color:var(--red)}
+.status-msg.warn{color:var(--amber,#e8c15a)}
 .status-msg a{color:var(--lime)}
 .wallet-line{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);margin-top:14px;
   border:1px dashed var(--line2);padding:10px 12px;border-radius:4px;word-break:break-all}
@@ -477,20 +478,29 @@ function setStatus(el,msg,kind){
 function txLink(sig,label){
   return '<a href="'+EXPLORER+'/tx/'+sig+'" target="_blank" rel="noopener">'+(label||"View transaction")+" ↗</a>";
 }
+function isNetErr(e){
+  return !!e&&(/RPC|HTTP \d|fetch|network|timed? ?out|abort|429|502|503|504|Too Many|Access forbidden/i.test(e.message||"")||e.name==="AbortError"||e.name==="TypeError");
+}
 function errText(e){
   if(!e)return "Something went wrong.";
   if(e.code===4001||/reject|denied|cancel/i.test(e.message||""))return "Transaction rejected in your wallet.";
+  if(isNetErr(e))return "The Solana network is busy right now. Please wait a moment and try again.";
   return e.message?String(e.message).slice(0,180):"Something went wrong.";
 }
 
 /* ---------- chain reads (public RPC, no wallet needed) ---------- */
 function rpcCall(method,params){
   var attempt=0;
+  var maxAttempts=RPCS.length*2;
   function tryNext(){
     var url=RPCS[attempt%RPCS.length];
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort()},8000):null;
     return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+      signal:ctrl?ctrl.signal:undefined,
       body:JSON.stringify({jsonrpc:"2.0",id:1,method:method,params:params})})
       .then(function(r){
+        if(timer)clearTimeout(timer);
         if(!r.ok)throw new Error("RPC HTTP "+r.status);
         return r.json();
       })
@@ -500,9 +510,10 @@ function rpcCall(method,params){
         return j.result;
       })
       .catch(function(e){
+        if(timer)clearTimeout(timer);
         attempt++;
-        if(attempt>=RPCS.length)throw e;
-        return new Promise(function(r){setTimeout(r,600*attempt)}).then(tryNext);
+        if(attempt>=maxAttempts)throw e;
+        return new Promise(function(r){setTimeout(r,700*attempt)}).then(tryNext);
       });
   }
   return tryNext();
@@ -697,17 +708,25 @@ $("#loadAgentBtn").addEventListener("click",function(){
       return null;
     }
     $("#agentWalletInput").value=agent.wallet;
-    return assetOwner(agent.asset).then(function(owner){
+    $("#agentMeta").innerHTML=(strategy?strategy+" · ":"")+"Checking owner on Solana…"+
+      ' · <a href="'+EXPLORER+"/account/"+agent.asset+'" target="_blank" rel="noopener">NFT on Solscan ↗</a>';
+    setStatus(status,"Thalvorix #"+num+" loaded.","ok");
+    var ownerP=assetOwner(agent.asset).then(function(owner){
       $("#agentMeta").innerHTML=
         (strategy?strategy+" · ":"")+
         (owner?('Owner <a href="'+EXPLORER+"/account/"+owner+'" target="_blank" rel="noopener">'+shortAddr(owner)+" ↗</a>")
               :"Not minted yet")+
         ' · <a href="'+EXPLORER+"/account/"+agent.asset+'" target="_blank" rel="noopener">NFT on Solscan ↗</a>';
-      setStatus(status,"Thalvorix #"+num+" loaded.","ok");
-      return refreshAgentBalance();
+    }).catch(function(){
+      $("#agentMeta").innerHTML=(strategy?strategy+" · ":"")+"Owner check is taking a while — the network is busy."+
+        ' · <a href="'+EXPLORER+"/account/"+agent.asset+'" target="_blank" rel="noopener">NFT on Solscan ↗</a>';
     });
+    var balP=refreshAgentBalance().catch(function(){
+      setStatus($("#fundStatus"),"Balance is taking a while to load — the Solana network is busy. Press Check balance to retry.","warn");
+    });
+    return Promise.all([ownerP,balP]);
   }).catch(function(e){
-    setStatus(status,errText(e),"err");
+    setStatus(status,errText(e),isNetErr(e)?"warn":"err");
   }).then(function(){btn.disabled=false});
 });
 
@@ -756,7 +775,7 @@ $("#checkBalanceBtn").addEventListener("click",function(){
   setStatus(status,"Reading balance from Solana…","");
   refreshAgentBalance().then(function(){
     setStatus(status,"Balance updated.","ok");
-  }).catch(function(e){setStatus(status,errText(e),"err")});
+  }).catch(function(e){setStatus(status,errText(e),isNetErr(e)?"warn":"err")});
 });
 
 function buildFundTx(web3,fromAddr,toAddr,cur,units){
