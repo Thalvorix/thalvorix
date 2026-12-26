@@ -210,7 +210,7 @@ footer .fbrand span{color:var(--acid)}
     <p class="sub">Own it, fund it, and trade it — wallet included. Every Thalvorix is an NFT with its own wallet and an AI worker inside it. Fund the wallet, the agent goes to work — hunting, trading, farming. Sell the NFT, and <b>the agent, its wallet, and its balance move to the buyer.</b></p>
     <p class="sub" lang="id">NFT-nya akta kepemilikan, agent-nya karyawan, wallet-nya kas toko. Beli aktanya, kamu dapat toko beserta karyawan dan kasnya.</p>
     <div class="cta-row">
-      <button class="btn connect-btn" type="button">Connect Wallet</button>
+      <a class="btn" href="challenge.html">Start Challenge</a>
       <a class="btn ghost" href="#mint">Mint your Thalvorix ↓</a>
     </div>
     <div class="hero-stats">
@@ -257,8 +257,8 @@ footer .fbrand span{color:var(--acid)}
           <div class="row"><span class="k">Your wallet</span><span class="v" id="yourMinted">— / 5</span></div>
         </div>
         <div class="supply-bar" aria-hidden="true"><div class="fill" id="supplyFill"></div></div>
-        <button class="big-btn" id="mintBtn" type="button">Mint — free, only network fee</button>
-        <button class="wide-btn connect-btn" type="button">Connect Wallet</button>
+        <a class="big-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Mint through your AI agent — start challenge</a>
+        <a class="wide-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Copy prompt for your agent</a>
         <div class="wallet-line" id="mintWalletLine" hidden>connected <b id="mintWalletAddr"></b></div>
         <p class="status-msg" id="mintStatus" aria-live="polite"></p>
       </div>
@@ -319,7 +319,7 @@ footer .fbrand span{color:var(--acid)}
         <span class="ctl-label"><label for="tokenIdInput">Thalvorix number</label></span>
         <input class="field" id="tokenIdInput" type="number" min="1" max="2222" step="1" inputmode="numeric" placeholder="e.g. 1">
         <button class="big-btn" id="loadAgentBtn" type="button">Load Thalvorix</button>
-        <button class="wide-btn connect-btn" type="button">Connect Wallet</button>
+        <a class="wide-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Copy prompt for your agent</a>
         <div class="wallet-line" id="dashWalletLine" hidden>connected <b id="dashWalletAddr"></b></div>
         <div class="agent-result" id="agentResult" aria-live="polite">
           <div class="name" id="agentName">THALVORIX #—</div>
@@ -545,7 +545,7 @@ function provider(){
 }
 function reflectAccount(){
   $$(".connect-btn").forEach(function(b){
-    b.textContent=account?("Connected "+shortAddr(account)):"Connect Wallet";
+    b.textContent=account?("Connected "+shortAddr(account)):"Start Challenge";
   });
   [["#mintWalletLine","#mintWalletAddr"],["#dashWalletLine","#dashWalletAddr"]].forEach(function(pair){
     var line=$(pair[0]);
