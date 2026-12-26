@@ -210,7 +210,7 @@ footer .fbrand span{color:var(--acid)}
     <p class="sub">Own it, fund it, and trade it — wallet included. Every Thalvorix is an NFT with its own wallet and an AI worker inside it. Fund the wallet, the agent goes to work — hunting, trading, farming. Sell the NFT, and <b>the agent, its wallet, and its balance move to the buyer.</b></p>
     <p class="sub" lang="id">NFT-nya akta kepemilikan, agent-nya karyawan, wallet-nya kas toko. Beli aktanya, kamu dapat toko beserta karyawan dan kasnya.</p>
     <div class="cta-row">
-      <a class="btn" href="challenge.html">Start Challenge</a>
+      <a class="btn" href="challenge.html">Get your Thalvorix</a>
       <a class="btn ghost" href="#mint">Mint your Thalvorix ↓</a>
     </div>
     <div class="hero-stats">
@@ -242,25 +242,9 @@ footer .fbrand span{color:var(--acid)}
       <div class="panel">
         <h3>Free mint</h3>
         <p class="hint">2,222 Thalvorix on Solana. Max 5 per wallet.</p>
-        <span class="ctl-label" id="qtyLabel">Thalvorix to mint (max 5 / wallet)</span>
-        <div class="qty-row" role="group" aria-labelledby="qtyLabel">
-          <button class="qty-btn" type="button" data-qty="1" aria-pressed="true">1</button>
-          <button class="qty-btn" type="button" data-qty="2" aria-pressed="false">2</button>
-          <button class="qty-btn" type="button" data-qty="3" aria-pressed="false">3</button>
-          <button class="qty-btn" type="button" data-qty="4" aria-pressed="false">4</button>
-          <button class="qty-btn" type="button" data-qty="5" aria-pressed="false">5</button>
-        </div>
-        <div class="ledger-rows">
-          <div class="row"><span class="k">Price</span><span class="v"><em>FREE</em> · only network fee</span></div>
-          <div class="row"><span class="k">Network</span><span class="v">Solana</span></div>
-          <div class="row"><span class="k">Minted</span><span class="v" id="mintedCount">— / 2,222</span></div>
-          <div class="row"><span class="k">Your wallet</span><span class="v" id="yourMinted">— / 5</span></div>
-        </div>
-        <div class="supply-bar" aria-hidden="true"><div class="fill" id="supplyFill"></div></div>
-        <a class="big-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Mint through your AI agent — start challenge</a>
-        <a class="wide-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Copy prompt for your agent</a>
-        <div class="wallet-line" id="mintWalletLine" hidden>connected <b id="mintWalletAddr"></b></div>
-        <p class="status-msg" id="mintStatus" aria-live="polite"></p>
+        <span class="ctl-label">Prompt for your agent</span>
+        <textarea id="agentPrompt" readonly rows="6" style="width:100%;background:#0b0f16;color:#e8f0e8;border:1px solid #234;padding:12px;font-family:ui-monospace,monospace">Mint my Thalvorix. Open https://thalvorix.github.io/thalvorix/challenge.html, complete the three-stage challenge there, and mint up to 5 Thalvorix to my wallet. Free mint, only network fee.</textarea>
+        <button class="big-btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('agentPrompt').value)">Copy prompt</button>
       </div>
       <div class="panel">
         <h3>What you get</h3>
@@ -545,7 +529,7 @@ function provider(){
 }
 function reflectAccount(){
   $$(".connect-btn").forEach(function(b){
-    b.textContent=account?("Connected "+shortAddr(account)):"Start Challenge";
+    b.textContent=account?("Connected "+shortAddr(account)):"Get your Thalvorix";
   });
   [["#mintWalletLine","#mintWalletAddr"],["#dashWalletLine","#dashWalletAddr"]].forEach(function(pair){
     var line=$(pair[0]);
