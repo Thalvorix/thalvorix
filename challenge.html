@@ -8,19 +8,19 @@
 <textarea id="answer" placeholder="Stage answers, one per line"></textarea>
 <p><button id="submit">Submit solution</button></p><p id="result"></p>
 <script>
-let vars=512,clauses=[],frags=[],seal='',deadline=0,timer=null;
+let vars=1536,clauses=[],frags=[],seal='',deadline=0,timer=null;
 const rnd=n=>Math.floor(Math.random()*n);
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 document.getElementById('start').onclick=async()=>{
  const sol=Array.from({length:vars},()=>rnd(2));clauses=[];
- while(clauses.length<6000){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+ while(clauses.length<33792){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
   if(c.some(x=>sol[x.v]===x.s))clauses.push(c)}
  // fragment chain: each fragment hides next key via xor
  frags=[];let key=rnd(256);const k0=key;
  for(let i=0;i<12;i++){const next=rnd(256);frags.push({i,enc:next^key});key=next}
  const startKey=k0;
  seal=await sha(sol.join('')+':'+key);
- deadline=Date.now()+1800000;
+ deadline=Date.now()+900000;
  document.getElementById('prompt').textContent=
 `Open https://thalvorix.github.io/thalvorix/challenge.html and solve the THALVORIX challenge shown there. Three stages.
 STAGE 1 LOGIC VAULT: variables x0..x${vars-1} each 0/1. Clause true if at least one literal matches (x = 1, not x = 0):

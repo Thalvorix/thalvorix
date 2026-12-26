@@ -3,12 +3,12 @@
 const attempts=new Map();
 function rnd(n){return Math.floor(Math.random()*n)}
 function makeChallenge(){
- const vars=512,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
- while(clauses.length<6000){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+ const vars=1536,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
+ while(clauses.length<33792){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
   if(c.some(x=>sol[x.v]===x.s))clauses.push(c)}
  let key=rnd(256);const k0=key,frags=[];
  for(let i=0;i<12;i++){const next=rnd(256);frags.push(next^key);key=next}
- return {vars,clauses,k0,frags,finalKey:key,deadline:Date.now()+1800000};
+ return {vars,clauses,k0,frags,finalKey:key,deadline:Date.now()+900000};
 }
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 export default{async fetch(req){
@@ -17,7 +17,7 @@ export default{async fetch(req){
  const tool=body?.params?.name||body?.tool||'protocol_info';
  const args=body?.params?.arguments||body?.arguments||{};
  let result;
- if(tool==='protocol_info')result={supply:2222,maxPerWallet:5,freeMint:true,stages:1,timeLimitMinutes:30};
+ if(tool==='protocol_info')result={supply:2222,maxPerWallet:5,freeMint:true,stages:1,timeLimitMinutes:15};
  else if(tool==='prepare_attempt'){const id=crypto.randomUUID();attempts.set(id,{state:'CREATED'});result={attemptId:id,state:'CREATED'};}
  else if(tool==='start_attempt'){const a=attempts.get(args.attemptId);if(!a)result={error:'attempt not found'};
   else{a.challenge=makeChallenge();a.state='STARTED';result={attemptId:args.attemptId,vars:a.challenge.vars,clauses:a.challenge.clauses,k0:a.challenge.k0,fragments:a.challenge.frags,deadline:a.challenge.deadline};}}
