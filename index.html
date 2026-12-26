@@ -63,8 +63,9 @@ h1 .dot{color:var(--acid)}
 .art-labels span{align-self:end;justify-self:start;margin:0 0 10px 10px;background:rgba(5,7,10,.85);
   border:1px solid var(--c);color:var(--c);padding:4px 10px;border-radius:3px;
   font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;letter-spacing:.16em}
-.status-chip{position:absolute;z-index:2;left:18px;bottom:18px;background:rgba(10,12,7,.88);border:1px solid var(--line2);
-  padding:10px 14px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;border-radius:4px}
+.status-chip{position:absolute;z-index:2;left:50%;top:16px;transform:translateX(-50%);white-space:nowrap;
+  background:rgba(10,12,7,.88);border:1px solid var(--line2);box-shadow:0 6px 18px rgba(0,0,0,.45);
+  padding:10px 14px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;border-radius:999px}
 .status-chip .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acid);margin-right:8px;animation:pl 1.6s infinite}
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.status-chip .pulse{animation:none}}
@@ -187,7 +188,8 @@ footer .fbrand span{color:var(--acid)}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
   .hero-text{padding:40px 20px 34px}
-  .hero-img{order:2;padding:6px 20px 64px}
+  .hero-img{order:2;padding:6px 20px 28px}
+  .status-chip{top:22px;font-size:11.5px;padding:8px 12px}
   .split,.two-col,.strat-detail,.fund-grid{grid-template-columns:1fr}
   .analogy{grid-template-columns:1fr}
   .ana{border-right:0;border-bottom:1px solid var(--line)}
