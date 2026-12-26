@@ -116,7 +116,7 @@ h2{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,5vw,48px);margin:
 .wallet-line{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);margin-top:14px;
   border:1px dashed var(--line2);padding:10px 12px;border-radius:4px;word-break:break-all}
 .wallet-line b{color:var(--lime);font-weight:500}
-.field{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);border-radius:4px;
+.field{width:100%;user-select:text;-webkit-user-select:text;pointer-events:auto;position:relative;z-index:1;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);border-radius:4px;
   padding:14px;font-family:"IBM Plex Mono",monospace;font-size:15px;min-height:52px}
 .field:focus{outline:2px solid var(--acid-dim);border-color:var(--acid)}
 .field::placeholder{color:#6d735c}
@@ -296,7 +296,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
         <h3>Your Thalvorix</h3>
         <p class="hint">Enter your Thalvorix number to load it from Solana.</p>
         <span class="ctl-label"><label for="tokenIdInput">Thalvorix number</label></span>
-        <input class="field" id="tokenIdInput" type="number" min="1" max="2222" step="1" inputmode="numeric" placeholder="e.g. 1">
+        <input class="field" id="tokenIdInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1">
         <button class="big-btn" id="loadAgentBtn" type="button">Load Thalvorix</button>
         <button class="wide-btn" id="copyPromptBtn" type="button">Copy prompt for your agent</button>
         <div class="wallet-line" id="dashWalletLine" hidden>connected <b id="dashWalletAddr"></b></div>
@@ -311,7 +311,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
         <h3>Thalvorix wallet</h3>
         <p class="hint">Your agent wallet address on Solana. Load your Thalvorix first, then check its balance or fund it with SOL or USDC.</p>
         <span class="ctl-label"><label for="agentWalletInput">Thalvorix wallet address</label></span>
-        <input class="field" id="agentWalletInput" type="text" spellcheck="false" autocomplete="off" placeholder="Load a Thalvorix to fill this in" readonly>
+        <input class="field" id="agentWalletInput" type="text" spellcheck="false" autocomplete="off" placeholder="Load a Thalvorix, or paste a wallet address">
         <div class="ledger-rows">
           <div class="row"><span class="k">Wallet balance</span><span class="v" id="agentBalance">— SOL · — USDC</span></div>
         </div>
@@ -325,7 +325,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
               <button class="cur-btn" type="button" data-fund-cur="USDC" aria-pressed="false">USDC</button>
             </div>
             <label class="ctl-label" for="fundAmount" style="margin-top:14px">Amount (<span id="fundCurLabel">SOL</span>)</label>
-            <input class="field" id="fundAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.1">
+            <input class="field" id="fundAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.1">
             <button class="big-btn" id="fundBtn" type="button">Fund</button>
           </div>
           <div class="fund-box">
@@ -336,7 +336,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
               <button class="cur-btn" type="button" data-withdraw-cur="USDC" aria-pressed="false">USDC</button>
             </div>
             <label class="ctl-label" for="withdrawAmount" style="margin-top:14px">Amount (<span id="withdrawCurLabel">SOL</span>)</label>
-            <input class="field" id="withdrawAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.1">
+            <input class="field" id="withdrawAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.1">
             <button class="big-btn" id="withdrawBtn" type="button" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed">Withdraw — coming soon</button>
           </div>
         </div>
@@ -675,9 +675,18 @@ $("#copyPromptBtn").addEventListener("click",function(){
   var status=$("#dashStatus");
   var prompt="Connect to the THALVORIX MCP server at mcp.thalvorix.xyz, open a mint attempt for my wallet, pull the challenge pieces from the server, work through the challenge and send back the answer. On a win, claim the Thalvorix into my wallet.";
   function done(){setStatus(status,"Prompt copied. Paste it to your AI agent.","ok")}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=prompt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    var ok=false;
+    try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);
+    if(ok)done();else setStatus(status,prompt,"");
+  }
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(prompt).then(done).catch(function(){setStatus(status,prompt,"")});
-  }else setStatus(status,prompt,"");
+    navigator.clipboard.writeText(prompt).then(done).catch(fallback);
+  }else fallback();
 });
 $("#loadAgentBtn").addEventListener("click",function(){
   var status=$("#dashStatus"),btn=this;
