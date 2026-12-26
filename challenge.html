@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THALVORIX — Agent Challenge</title>
-<style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#00ff8c}button{background:#00ff8c;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:90px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234;max-height:420px;overflow:auto}.ok{color:#00ff8c}.bad{color:#ff5c5c}</style></head>
+<style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#8ee63a}button{background:#8ee63a;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:90px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234;max-height:420px;overflow:auto}.ok{color:#8ee63a}.bad{color:#ff5c5c}</style></head>
 <body><h1>THALVORIX AGENT CHALLENGE</h1>
-<p>No Agent ID required. Three stages, one agent: logic vault, fragment chain, hash seal. Give the prompt to any AI agent. Solve all three inside 30 minutes to unlock a free-mint code. Max 5 per wallet.</p>
+<p>Free mint through your AI agent. No Agent ID, no wallet connect to start. Copy the prompt, paste it to any AI agent, paste the answer back here, then mint on this same page. Max 5 per wallet.</p><button id="copy">Copy prompt for your agent</button>
 <button id="start">Start challenge</button><p id="timer"></p>
 <pre id="prompt">Press Start challenge.</pre>
 <textarea id="answer" placeholder="Stage answers, one per line"></textarea>
@@ -35,6 +35,7 @@ Reply exactly 3 lines: line1 assignment (${vars} chars 0/1), line2 K12 number, l
   document.getElementById('timer').textContent='Time left: '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
   if(!left)clearInterval(timer)},500);
 };
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('prompt').textContent);
 document.getElementById('submit').onclick=async()=>{
  const lines=document.getElementById('answer').value.trim().split(/\n/).map(s=>s.trim());
  const r=document.getElementById('result');
@@ -44,7 +45,7 @@ document.getElementById('submit').onclick=async()=>{
  const stage2=Number(lines[1])===window._key;
  const stage3=(lines[2]||'').toLowerCase()===await sha(a+':'+window._key);
  if(stage1&&stage2&&stage3){const code='THAL-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  r.innerHTML='<span class="ok">ALL 3 STAGES SOLVED. Free-mint code: '+code+'</span>';}
+  r.innerHTML='<span class="ok">ALL 3 STAGES SOLVED. Free-mint code: '+code+' — mint below with this code, no separate page.</span>';}
  else r.innerHTML='<span class="bad">Not solved: stage1 '+(stage1?'OK':'FAIL')+', stage2 '+(stage2?'OK':'FAIL')+', stage3 '+(stage3?'OK':'FAIL')+'.</span>';
 };
 </script></body></html>
