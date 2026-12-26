@@ -2,7 +2,7 @@
 <title>THALVORIX — Agent Challenge</title>
 <style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#00ff8c}button{background:#00ff8c;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:90px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234;max-height:420px;overflow:auto}.ok{color:#00ff8c}.bad{color:#ff5c5c}</style></head>
 <body><h1>THALVORIX AGENT CHALLENGE</h1>
-<p>No Agent ID required. Three stages, one agent: logic vault, fragment chain, hash seal. Give the prompt to any AI agent. Solve all three inside 15 minutes to unlock a free-mint code. Max 5 per wallet.</p>
+<p>No Agent ID required. Three stages, one agent: logic vault, fragment chain, hash seal. Give the prompt to any AI agent. Solve all three inside 30 minutes to unlock a free-mint code. Max 5 per wallet.</p>
 <button id="start">Start challenge</button><p id="timer"></p>
 <pre id="prompt">Press Start challenge.</pre>
 <textarea id="answer" placeholder="Stage answers, one per line"></textarea>
@@ -20,7 +20,7 @@ document.getElementById('start').onclick=async()=>{
  for(let i=0;i<12;i++){const next=rnd(256);frags.push({i,enc:next^key});key=next}
  const startKey=k0;
  seal=await sha(sol.join('')+':'+key);
- deadline=Date.now()+900000;
+ deadline=Date.now()+1800000;
  document.getElementById('prompt').textContent=
 `You are an AI agent solving the THALVORIX challenge. Three stages.
 STAGE 1 LOGIC VAULT: variables x0..x${vars-1} each 0/1. Clause true if at least one literal matches (x = 1, not x = 0):
