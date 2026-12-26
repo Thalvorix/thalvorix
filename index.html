@@ -302,10 +302,12 @@ On a win, claim the Thalvorix into my wallet</textarea>
         <button class="big-btn" id="loadAgentBtn" type="button">Load Thalvorix</button>
         <button class="wide-btn" id="copyPromptBtn" type="button">Copy prompt for your agent</button>
         <div class="wallet-line" id="dashWalletLine" hidden>connected <b id="dashWalletAddr"></b></div>
-        <div class="agent-result" id="agentResult" aria-live="polite">
-          <img id="agentImg" alt="" hidden style="width:100%;max-width:260px;border-radius:12px;display:block;margin:0 auto 12px">
-          <div class="name" id="agentName">THALVORIX #—</div>
-          <div class="meta" id="agentMeta"></div>
+        <div class="agent-result" id="agentResult" aria-live="polite" style="display:none;gap:18px;align-items:center;margin-top:18px">
+          <img id="agentImg" alt="" style="width:220px;height:220px;max-width:45%;object-fit:cover;border-radius:14px;display:block;flex:none;background:#111">
+          <div style="min-width:0">
+            <div class="name" id="agentName" style="font-size:28px;font-weight:800">THALVORIX #—</div>
+            <div class="meta" id="agentMeta" style="margin-top:8px;line-height:1.6"></div>
+          </div>
         </div>
         <p class="status-msg" id="dashStatus" aria-live="polite"></p>
       </div>
@@ -434,7 +436,7 @@ var CONFIG = {
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 
-var RPCS=["https://solana-rpc.publicnode.com","https://solana.api.onfinality.io/public","https://api.mainnet-beta.solana.com"];
+var RPCS=["https://solana-rpc.publicnode.com","https://solana-mainnet.g.alchemy.com/v2/demo","https://solana.api.onfinality.io/public","https://api.mainnet-beta.solana.com"];
 var RPC=RPCS[0];
 var EXPLORER="https://solscan.io";
 var MAX_SUPPLY=2222;
@@ -470,7 +472,6 @@ function formatAmount(units,decimals){
   var s=units.toString();
   while(s.length<=decimals)s="0"+s;
   var whole=s.slice(0,s.length-decimals),frac=s.slice(s.length-decimals).replace(/0+$/,"");
-  if(frac.length>6)frac=frac.slice(0,6);
   return frac?whole+"."+frac:whole;
 }
 function setStatus(el,msg,kind){
@@ -706,9 +707,11 @@ $("#loadAgentBtn").addEventListener("click",function(){
     var strategy="";
     (meta.attributes||[]).forEach(function(a){if(a.trait_type==="Strategy")strategy=a.value});
     var img=$("#agentImg");
-    img.src="nft/images/"+num+".webp";
+    img.onerror=function(){img.onerror=null;img.src="https://thalvorix.xyz/nft/images/"+num+".webp"};
+    img.src=(meta.image||("https://thalvorix.xyz/nft/images/"+num+".webp"));
     img.alt=meta.name||("Thalvorix #"+num);
-    img.hidden=false;
+    $("#agentResult").style.display="flex";
+    $("#agentResult").scrollIntoView({behavior:"smooth",block:"center"});
     $("#agentName").textContent=(meta.name||("Thalvorix #"+num)).toUpperCase();
     var agent=AGENTS[+num];
     if(!agent){
@@ -764,20 +767,43 @@ function agentWallet(statusEl){
   }
   return addr;
 }
+function showBalance(addr,sol,usdc){
+  $("#agentBalance").textContent=sol+" SOL · "+usdc+" USDC";
+  try{localStorage.setItem("thal-balance-"+addr,JSON.stringify({sol:sol,usdc:usdc,at:Date.now()}))}catch(e){}
+}
 function refreshAgentBalance(){
   var addr=$("#agentWalletInput").value.trim();
   if(!isSolAddress(addr))return Promise.resolve();
-  return rpcCall("getBalance",[addr]).then(function(bal){
-    return rpcCall("getTokenAccountsByOwner",[addr,{mint:USDC_MINT},{encoding:"jsonParsed"}])
-      .then(function(tok){return [bal,tok]});
-  }).then(function(res){
-    var sol=formatAmount(BigInt(res[0].value),9);
-    var usdtUnits=0n;
-    (res[1].value||[]).forEach(function(acc){
-      var amt=acc.account.data.parsed.info.tokenAmount;
-      usdtUnits+=BigInt(amt.amount);
+  function viaMcp(){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort()},20000):null;
+    return fetch("https://mcp.thalvorix.xyz/balance?address="+encodeURIComponent(addr),
+      {signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error("balance HTTP "+r.status);return r.json()})
+      .then(function(j){
+        if(j.error||j.lamports===undefined)throw new Error(j.error||"balance unavailable");
+        showBalance(addr,formatAmount(BigInt(j.lamports),9),
+          j.usdcUnits===null||j.usdcUnits===undefined?"0":formatAmount(BigInt(j.usdcUnits),6));
+      });
+  }
+  function viaRpc(){
+    return rpcCall("getBalance",[addr]).then(function(bal){
+      return rpcCall("getTokenAccountsByOwner",[addr,{mint:USDC_MINT},{encoding:"jsonParsed"}])
+        .then(function(tok){return [bal,tok]},function(){return [bal,{value:[]}]});
+    }).then(function(res){
+      var units=0n;
+      (res[1].value||[]).forEach(function(acc){
+        units+=BigInt(acc.account.data.parsed.info.tokenAmount.amount);
+      });
+      showBalance(addr,formatAmount(BigInt(res[0].value),9),formatAmount(units,6));
     });
-    $("#agentBalance").textContent=sol+" SOL · "+formatAmount(usdtUnits,6)+" USDC";
+  }
+  return viaMcp().catch(function(){return viaRpc()}).catch(function(e){
+    try{
+      var c=JSON.parse(localStorage.getItem("thal-balance-"+addr)||"null");
+      if(c){$("#agentBalance").textContent=c.sol+" SOL · "+c.usdc+" USDC";return}
+    }catch(_){}
+    throw e;
   });
 }
 $("#checkBalanceBtn").addEventListener("click",function(){
