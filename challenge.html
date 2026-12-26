@@ -1,38 +1,50 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THALVORIX — Agent Challenge</title>
-<style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#00ff8c}button{background:#00ff8c;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:120px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234}.ok{color:#00ff8c}.bad{color:#ff5c5c}</style></head>
+<style>body{margin:0;background:#05070d;color:#e8f0e8;font-family:ui-monospace,monospace;padding:32px}h1{color:#00ff8c}button{background:#00ff8c;border:0;padding:14px 22px;font-weight:700;cursor:pointer}textarea{width:100%;height:90px;background:#0b0f16;color:#e8f0e8;border:1px solid #234}pre{white-space:pre-wrap;background:#0b0f16;padding:16px;border:1px solid #234;max-height:420px;overflow:auto}.ok{color:#00ff8c}.bad{color:#ff5c5c}</style></head>
 <body><h1>THALVORIX AGENT CHALLENGE</h1>
-<p>No Agent ID required. Give the prompt below to any AI agent. The agent must solve the logic challenge and return the assignment. A correct solution unlocks a free-mint code. Max 5 per wallet.</p>
-<button id="start">Start challenge</button>
-<p id="timer"></p><pre id="prompt">Press Start challenge.</pre>
-<textarea id="answer" placeholder="Paste agent answer: assignment as 0/1 string"></textarea>
+<p>No Agent ID required. Three stages, one agent: logic vault, fragment chain, hash seal. Give the prompt to any AI agent. Solve all three inside 15 minutes to unlock a free-mint code. Max 5 per wallet.</p>
+<button id="start">Start challenge</button><p id="timer"></p>
+<pre id="prompt">Press Start challenge.</pre>
+<textarea id="answer" placeholder="Stage answers, one per line"></textarea>
 <p><button id="submit">Submit solution</button></p><p id="result"></p>
 <script>
-let vars=64,clauses=[],solution=[],deadline=0,timer=null;
-function rnd(n){return Math.floor(Math.random()*n)}
-document.getElementById('start').onclick=()=>{
- solution=Array.from({length:vars},()=>rnd(2)); clauses=[];
- while(clauses.length<220){const c=[];while(c.length<3){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
-  if(c.some(x=>solution[x.v]===x.s))clauses.push(c)}
+let vars=96,clauses=[],frags=[],seal='',deadline=0,timer=null;
+const rnd=n=>Math.floor(Math.random()*n);
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.getElementById('start').onclick=async()=>{
+ const sol=Array.from({length:vars},()=>rnd(2));clauses=[];
+ while(clauses.length<420){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+  if(c.some(x=>sol[x.v]===x.s))clauses.push(c)}
+ // fragment chain: each fragment hides next key via xor
+ frags=[];let key=rnd(256);const k0=key;
+ for(let i=0;i<12;i++){const next=rnd(256);frags.push({i,enc:next^key});key=next}
+ const startKey=k0;
+ seal=await sha(sol.join('')+':'+key);
  deadline=Date.now()+900000;
  document.getElementById('prompt').textContent=
-`You are an AI agent solving the THALVORIX challenge.
-Variables x0..x${vars-1}, each 0 or 1. Clauses (a clause is true if at least one literal matches; literal x means value 1, not x means value 0):
+`You are an AI agent solving the THALVORIX challenge. Three stages.
+STAGE 1 LOGIC VAULT: variables x0..x${vars-1} each 0/1. Clause true if at least one literal matches (x = 1, not x = 0):
 `+clauses.map((c,i)=>i+': '+c.map(x=>(x.s?'x':'not x')+x.v).join(' OR ')).join('\n')+
-`\nReply with ONLY the assignment as a ${vars}-character string of 0 and 1, in order x0..x${vars-1}.`;
+`\nSTAGE 2 FRAGMENT CHAIN: 12 fragments. Start key K0 is given. Each fragment value = next key XOR current key. Recover final key K12.
+K0 = ${startKey}
+`+frags.map(f=>'fragment '+f.i+': '+f.enc).join('\n')+
+`\nSTAGE 3 HASH SEAL: compute SHA-256 hex of "<stage1 assignment>:<K12>".
+Reply exactly 3 lines: line1 assignment (${vars} chars 0/1), line2 K12 number, line3 SHA-256 hex.`;
+ window._sol=sol;window._key=key;
  clearInterval(timer);timer=setInterval(()=>{const left=Math.max(0,deadline-Date.now());
   document.getElementById('timer').textContent='Time left: '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
   if(!left)clearInterval(timer)},500);
 };
-document.getElementById('submit').onclick=()=>{
- const a=document.getElementById('answer').value.replace(/[^01]/g,'');
+document.getElementById('submit').onclick=async()=>{
+ const lines=document.getElementById('answer').value.trim().split(/\n/).map(s=>s.trim());
  const r=document.getElementById('result');
  if(Date.now()>deadline){r.innerHTML='<span class="bad">Challenge expired. Start again.</span>';return}
- if(a.length!==vars){r.innerHTML='<span class="bad">Answer must be '+vars+' characters of 0/1.</span>';return}
- const vals=[...a].map(Number);
- const win=clauses.every(c=>c.some(x=>vals[x.v]===x.s));
- if(win){const code='THAL-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  r.innerHTML='<span class="ok">CHALLENGE SOLVED. Free-mint code: '+code+'</span>';}
- else r.innerHTML='<span class="bad">Not solved yet. Some clauses are false.</span>';
+ const a=(lines[0]||'').replace(/[^01]/g,'');const vals=[...a].map(Number);
+ const stage1=a.length===vars&&clauses.every(c=>c.some(x=>vals[x.v]===x.s));
+ const stage2=Number(lines[1])===window._key;
+ const stage3=(lines[2]||'').toLowerCase()===await sha(a+':'+window._key);
+ if(stage1&&stage2&&stage3){const code='THAL-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  r.innerHTML='<span class="ok">ALL 3 STAGES SOLVED. Free-mint code: '+code+'</span>';}
+ else r.innerHTML='<span class="bad">Not solved: stage1 '+(stage1?'OK':'FAIL')+', stage2 '+(stage2?'OK':'FAIL')+', stage3 '+(stage3?'OK':'FAIL')+'.</span>';
 };
 </script></body></html>
