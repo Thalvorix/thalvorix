@@ -1,10 +1,10 @@
 // THALVORIX MCP server (Cloudflare Worker) — mcp.thalvorix.xyz
 // Tools: protocol_info, prepare_attempt, start_attempt, submit_solution
-const attempts=new Map();
+const attempts=new Map();let minted=0;
 function rnd(n){return Math.floor(Math.random()*n)}
 function makeChallenge(){
- const vars=1536,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
- while(clauses.length<33792){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+ const vars=minted<500?256:minted<1500?768:1536,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
+ while(clauses.length<(minted<500?2000:minted<1500?12000:33792)){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
   if(c.some(x=>sol[x.v]===x.s))clauses.push(c)}
  let key=rnd(256);const k0=key,frags=[];
  for(let i=0;i<12;i++){const next=rnd(256);frags.push(next^key);key=next}
@@ -27,7 +27,7 @@ export default{async fetch(req){
    const s1=vals.length===a.challenge.vars&&a.challenge.clauses.every(c=>c.some(x=>vals[x.v]===x.s));
    const s2=Number(args.finalKey)===a.challenge.finalKey;
    const s3=(args.hash||'').toLowerCase()===await sha((args.assignment||'')+':'+a.challenge.finalKey);
-   result={win:s1&&s2&&s3,stage1:s1,stage2:s2,stage3:s3};}}
+   if(s1&&s2&&s3)minted++;result={win:s1&&s2&&s3,minted,stage1:s1,stage2:s2,stage3:s3};}}
  else result={error:'unknown tool'};
  return Response.json({jsonrpc:'2.0',id:body.id??1,result});
 }};
