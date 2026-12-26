@@ -501,7 +501,7 @@ function rpcCall(method,params){
       })
       .catch(function(e){
         attempt++;
-        if(attempt>=RPCS.length*2)throw e;
+        if(attempt>=RPCS.length)throw e;
         return new Promise(function(r){setTimeout(r,600*attempt)}).then(tryNext);
       });
   }
@@ -737,10 +737,10 @@ function agentWallet(statusEl){
 function refreshAgentBalance(){
   var addr=$("#agentWalletInput").value.trim();
   if(!isSolAddress(addr))return Promise.resolve();
-  return Promise.all([
-    rpcCall("getBalance",[addr]),
-    rpcCall("getTokenAccountsByOwner",[addr,{mint:USDC_MINT},{encoding:"jsonParsed"}])
-  ]).then(function(res){
+  return rpcCall("getBalance",[addr]).then(function(bal){
+    return rpcCall("getTokenAccountsByOwner",[addr,{mint:USDC_MINT},{encoding:"jsonParsed"}])
+      .then(function(tok){return [bal,tok]});
+  }).then(function(res){
     var sol=formatAmount(BigInt(res[0].value),9);
     var usdtUnits=0n;
     (res[1].value||[]).forEach(function(acc){
