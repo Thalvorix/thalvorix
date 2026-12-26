@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THALVORIX — Solana Deploy</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --bg:#0a0f04; --panel:#111a07; --panel2:#16220b; --line:#2c4214;
+    --lime:#a3e635; --lime2:#d9f99d; --text:#ecfccb; --muted:#a3b18a;
+    --bad:#f87171; --warn:#fbbf24; --ok:#a3e635;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1d2f0a 0%,var(--bg) 60%);
+       color:var(--text);font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       line-height:1.5;padding:24px 16px 64px}
+  main{max-width:880px;margin:0 auto}
+  h1{font-size:30px;letter-spacing:.14em;margin:8px 0 2px;color:var(--lime2)}
+  h1 .thin{color:var(--lime);font-weight:300}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+        padding:18px 20px;margin:14px 0}
+  .card h2{font-size:16px;margin:0 0 6px;letter-spacing:.04em}
+  .card p{margin:6px 0;color:var(--muted);font-size:14px}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+           border-radius:50%;background:var(--lime);color:#0a0f04;font-weight:700;font-size:13px;margin-right:8px}
+  .pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);
+        font-size:12px;color:var(--muted);margin-left:8px;vertical-align:2px}
+  .pill.ok{color:#0a0f04;background:var(--ok);border-color:var(--ok);font-weight:700}
+  .pill.bad{color:var(--bad);border-color:var(--bad)}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  button{background:var(--lime);color:#0a0f04;border:0;border-radius:10px;padding:10px 18px;
+         font-weight:700;font-size:14px;cursor:pointer;margin:6px 8px 6px 0}
+  button.secondary{background:transparent;color:var(--lime2);border:1px solid var(--lime)}
+  button:disabled{background:#26351a;color:#7d8f66;cursor:not-allowed;border-color:#26351a}
+  button.secondary:disabled{background:transparent;color:#5c6d4a;border-color:#33451f}
+  input[type=text]{background:#0d1505;border:1px solid var(--line);color:var(--text);
+        border-radius:8px;padding:9px 12px;font-size:14px;width:100%;margin:6px 0}
+  input[type=text]::placeholder{color:#64754e}
+  label{font-size:14px;color:var(--muted)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+  .kv{display:grid;grid-template-columns:190px 1fr;gap:4px 14px;font-size:14px;margin:10px 0}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  td,th{padding:6px 4px;border-bottom:1px solid #1e2e0e;text-align:left}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .total td{font-weight:700;color:var(--lime2);border-top:2px solid var(--line)}
+  .alert{border:1px solid var(--warn);color:#fde68a;background:#221a04;border-radius:10px;
+         padding:12px 14px;font-size:14px;margin:12px 0;display:none}
+  .alert.bad{border-color:var(--bad);color:#fecaca;background:#220606}
+  .alert.show{display:block}
+  #log{background:#070b02;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;
+       word-break:break-all;max-height:340px;overflow:auto;color:#cde6a5}
+  #log .err{color:var(--bad)} #log .ok{color:var(--lime)}
+  a{color:var(--lime2)}
+  .row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .small{font-size:12.5px;color:var(--muted)}
+  progress{width:100%;height:14px;accent-color:var(--lime);display:none;margin:8px 0}
+  .radio{display:inline-flex;gap:6px;align-items:center;margin-right:18px;cursor:pointer}
+  @media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>THALVORIX <span class="thin">/ SOLANA DEPLOY</span></h1>
+  <p class="sub">Owner deploy console. Supply 2,222 &middot; Symbol THALVORIX &middot;
+     Metadata <span class="mono">thalvorix.xyz/nft/metadata/&lt;id&gt;.json</span>.
+     Every transaction is signed by your own wallet. This page never asks for your wallet seed phrase. The program keypair file you import in step 2 stays in this browser and is never uploaded.</p>
+
+  <div id="voucherAlert" class="alert bad"></div>
+  <div id="soAlert" class="alert"></div>
+  <div id="mainnetAlert" class="alert"></div>
+
+  <!-- Cluster + wallet -->
+  <section class="card">
+    <h2><span class="stepnum">1</span>Cluster &amp; wallet <span id="pillWallet" class="pill">not connected</span></h2>
+    <p>Start on <b>Devnet</b> to test the full flow for free. Switch to Mainnet only when Devnet works end to end.
+       Set the same network inside your wallet app, or the wallet may warn about the transaction.</p>
+    <div class="row" role="radiogroup" aria-label="Cluster">
+      <label class="radio"><input type="radio" name="cluster" value="devnet" checked> Devnet (test)</label>
+      <label class="radio"><input type="radio" name="cluster" value="mainnet-beta"> Mainnet (real SOL)</label>
+    </div>
+    <div id="mainnetConfirm" style="display:none">
+      <p style="color:var(--warn)">Mainnet spends real SOL and cannot be undone. Confirm both:</p>
+      <label class="radio"><input type="checkbox" id="mainnetCheck"> I understand this is Mainnet and real SOL will be spent.</label>
+      <input type="text" id="mainnetType" placeholder="Type MAINNET to unlock Mainnet actions" autocomplete="off">
+    </div>
+    <div class="row">
+      <button id="btnPhantom">Connect Phantom</button>
+      <button id="btnSolflare" class="secondary">Connect Solflare</button>
+      <button id="btnRefresh" class="secondary">Refresh balance &amp; status</button>
+    </div>
+    <dl class="kv">
+      <dt>Wallet</dt><dd class="mono" id="walletAddr">—</dd>
+      <dt>Balance</dt><dd id="walletBal">—</dd>
+      <dt>RPC</dt><dd class="mono" id="rpcUrl">—</dd>
+      <dt>Program file</dt><dd id="soInfo">checking thalvorix_mint.so …</dd>
+      <dt>Voucher signer</dt><dd class="mono" id="voucherInfo">—</dd>
+    </dl>
+    <p class="small" id="faucetNote">Devnet SOL is free: <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a></p>
+  </section>
+
+  <!-- Costs -->
+  <section class="card">
+    <h2>Cost before you sign</h2>
+    <p>Rent figures come live from the RPC (<span class="mono">getMinimumBalanceForRentExemption</span>).
+       The buffer rent is temporary: it is refunded to your wallet when the deploy finishes,
+       but your balance must cover it during the deploy (peak). Fees assume 5,000 lamports per signature, no priority fee.</p>
+    <table>
+      <thead><tr><th>Item</th><th class="r">SOL</th><th class="r">Status</th></tr></thead>
+      <tbody id="costRows"><tr><td colspan="3">Connect a wallet and wait for the program file check…</td></tr></tbody>
+    </table>
+    <p id="costVerdict" class="small"></p>
+  </section>
+
+  <!-- Step 2 deploy -->
+  <section class="card">
+    <h2><span class="stepnum">2</span>Deploy program <span id="pillDeploy" class="pill">not deployed</span></h2>
+    <p>The program ID is fixed: <span class="mono">5Rcjxijhf48XSeQDiMJKjygNDGStycBHA6HWoQWy1pzt</span>.
+       This program file was built for that exact ID, so no other ID can work.
+       Import the program keypair file you were given. The page checks it first:
+       if the file is for a different program ID, it is rejected and nothing is deployed.
+       Then the page uploads <span class="mono">thalvorix_mint.so</span> in chunks to a buffer
+       account and deploys it with the upgradeable BPF loader. Your wallet stays the upgrade authority.</p>
+    <div class="row">
+      <label class="small">Import program keypair file (JSON): <input type="file" id="fileProgramKp" accept=".json,application/json"></label>
+    </div>
+    <p class="small" id="programKpStatus">No program keypair file imported yet. Deploy stays locked until you import the correct file.</p>
+    <dl class="kv">
+      <dt>Program ID</dt><dd class="mono" id="programId">—</dd>
+      <dt>Buffer account</dt><dd class="mono" id="bufferAddr">—</dd>
+      <dt>Config PDA</dt><dd class="mono" id="configAddr">—</dd>
+    </dl>
+    <div class="row">
+      <button id="btnDeploy" disabled>Deploy program</button>
+    </div>
+    <progress id="deployProgress" max="100" value="0"></progress>
+    <p class="small" id="deployHint"></p>
+  </section>
+
+  <!-- Step 3 collection -->
+  <section class="card">
+    <h2><span class="stepnum">3</span>Create collection <span id="pillCollection" class="pill">not created</span></h2>
+    <p>Creates the Metaplex Core collection <b>THALVORIX</b>
+       (<span class="mono">https://thalvorix.xyz/nft/collection.json</span>) with a 2.5% royalties plugin
+       paid to your wallet. The collection update authority is set to the config PDA, so only the
+       program can add assets to it.</p>
+    <dl class="kv">
+      <dt>Collection address</dt><dd class="mono" id="collectionAddr">—</dd>
+      <dt>Update authority</dt><dd class="mono" id="collectionAuth">—</dd>
+      <dt>Royalty receiver</dt><dd class="mono" id="royaltyAddr">—</dd>
+    </dl>
+    <input type="text" id="manualCollection" placeholder="Already created? Paste an existing collection address here">
+    <div class="row">
+      <button id="btnUseCollection" class="secondary">Use this collection</button>
+      <button id="btnCollection" disabled>Create collection</button>
+    </div>
+    <p class="small" id="collectionHint"></p>
+  </section>
+
+  <!-- Step 4 initialize -->
+  <section class="card">
+    <h2><span class="stepnum">4</span>Initialize config <span id="pillInit" class="pill">not initialized</span></h2>
+    <p>One-time program setup: voucher signer, collection and royalty receiver are written into the
+       config PDA. Supply cap 2,222, max 5 per wallet. <b>Mint stays closed</b> after this step.</p>
+    <dl class="kv">
+      <dt>Admin (your wallet)</dt><dd class="mono" id="initAdmin">—</dd>
+      <dt>Voucher signer</dt><dd class="mono" id="initVoucher">—</dd>
+      <dt>Collection</dt><dd class="mono" id="initCollection">—</dd>
+      <dt>Royalty receiver</dt><dd class="mono" id="initRoyalty">—</dd>
+    </dl>
+    <button id="btnInit" disabled>Initialize config</button>
+    <p class="small" id="initHint"></p>
+  </section>
+
+  <!-- Step 5 open mint -->
+  <section class="card">
+    <h2><span class="stepnum">5</span>Open mint <span id="pillMint" class="pill">closed</span></h2>
+    <p>Separate, deliberate step. Only open the mint after the program, collection and config above
+       are verified on the explorer. You can close it again here at any time.</p>
+    <div class="row">
+      <button id="btnOpenMint" disabled>Open mint</button>
+      <button id="btnCloseMint" class="secondary" disabled>Close mint</button>
+    </div>
+    <p class="small" id="mintHint"></p>
+  </section>
+
+  <section class="card">
+    <h2>Log</h2>
+    <div id="log">Loading libraries…</div>
+  </section>
+  <p class="small">Addresses and step status are remembered in this browser (localStorage) per cluster so you can
+     reload and resume. Secret keys are never stored: the imported program keypair exists only in
+     memory on this page, so import the file again after a reload.</p>
+</main>
+<script type="module">
+/* =====================================================================
+   THALVORIX Solana deploy console — single file, owner-signed only.
+
+   The program binary was built with declare_id = PROGRAM_ID below, so
+   deploy is only possible with the program keypair file whose public
+   key is exactly PROGRAM_ID. Any other keypair file is rejected.
+   Host thalvorix_mint.so next to this file.
+   ===================================================================== */
+const PROGRAM_ID = "5Rcjxijhf48XSeQDiMJKjygNDGStycBHA6HWoQWy1pzt";
+const VOUCHER_SIGNER_PUBKEY = "JAN5uyjJ3L5QCznk5tniq6zNPDXpgtnBmcJUbXn7CBA9";
+
+const COLLECTION_NAME = "THALVORIX";
+const COLLECTION_URI  = "https://thalvorix.xyz/nft/collection.json";
+const ROYALTY_BPS     = 250;              // 2.5%
+const CONFIG_SPACE    = 144;              // 8 disc + 4*32 pubkeys + 2+2+1+1+1+1 (see program Config)
+const COLLECTION_SPACE_ALLOWANCE = 256;   // rent estimate allowance; mpl-core sizes the account itself
+const PROGRAM_SPACE   = 36;               // upgradeable-loader Program account
+const BUFFER_HEADER   = 37;               // 4 disc + 1 option tag + 32 authority
+const PROGRAMDATA_HEADER = 45;            // 4 disc + 8 slot + 1 option tag + 32 authority
+const CHUNK_BYTES     = 900;              // write payload per tx (tx limit is 1232 bytes)
+const WRITE_GROUP     = 40;               // txs per signAllTransactions batch / blockhash
+const FEE_PER_SIG     = 5000;             // lamports, base fee only
+const COLLECTION_PROTOCOL_FEE_ALLOWANCE = 1500000; // 0.0015 SOL Metaplex Core protocol-fee allowance for collection creation (upper bound; may not be charged)
+
+const RPC = {
+  "devnet":       ["https://api.devnet.solana.com", "https://solana-devnet-rpc.publicnode.com"],
+  "mainnet-beta": ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"],
+};
+const MPL_CORE_ID = "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d";
+const LOADER_ID   = "BPFLoaderUpgradeab1e11111111111111111111111";
+const RENT_SYSVAR = "SysvarRent111111111111111111111111111111111";
+const CLOCK_SYSVAR= "SysvarC1ock11111111111111111111111111111111";
+
+// ---------- tiny DOM / log helpers ----------
+const $ = (id) => document.getElementById(id);
+const logEl = $("log");
+let logStarted = false;
+function log(msg, cls) {
+  if (!logStarted) { logEl.textContent = ""; logStarted = true; }
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+const errMsg = (e) => (e && (e.message || String(e))) || "unknown error";
+const sol = (lamports) => (lamports / 1e9).toFixed(6).replace(/0+$/, "").replace(/\.$/, ".0") + " SOL";
+const explorer = (addr) =>
+  `https://explorer.solana.com/address/${addr}` + (S.cluster === "devnet" ? "?cluster=devnet" : "");
+
+// ---------- load @solana/web3.js from CDN (esm), with fallback ----------
+let W = null;
+async function loadWeb3() {
+  const urls = [
+    "https://esm.sh/@solana/web3.js@1.98.0",
+    "https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/+esm",
+  ];
+  let lastErr;
+  for (const u of urls) {
+    try { const m = await import(u); if (m && m.Connection) { log(`Loaded @solana/web3.js from ${u}`, "ok"); return m; } }
+    catch (e) { lastErr = e; log(`CDN failed: ${u} — ${errMsg(e)}`, "err"); }
+  }
+  throw lastErr || new Error("Could not load @solana/web3.js from any CDN");
+}
+
+// ---------- state ----------
+const S = {
+  cluster: "devnet", provider: null, providerName: null, wallet: null,
+  balance: null, soSize: null, soError: null,
+  programKp: null, programId: PROGRAM_ID,
+  bufferKp: null, bufferAddress: null,
+  collectionKp: null, collectionAddress: null,
+  deployed: false, collectionCreated: false, initialized: false, mintOpen: null,
+  costs: null, busy: false, rpcIndex: 0,
+};
+const storeKey = () => `thalvorix-deploy-${S.cluster}`;
+function persist() {
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify({
+      programId: S.programId, bufferAddress: S.bufferAddress,
+      collectionAddress: S.collectionAddress,
+    }));
+  } catch (_) { /* storage unavailable: page still works, resume just won't */ }
+}
+function restore() {
+  S.programKp = null; S.bufferKp = null; S.collectionKp = null;
+  S.deployed = false; S.collectionCreated = false; S.initialized = false; S.mintOpen = null;
+  S.programId = PROGRAM_ID; S.bufferAddress = null; S.collectionAddress = null;
+  try {
+    const raw = localStorage.getItem(storeKey());
+    if (raw) { const d = JSON.parse(raw);
+      S.programId = PROGRAM_ID; // fixed; any older saved program ID is ignored
+      S.bufferAddress = d.bufferAddress || null;
+      S.collectionAddress = d.collectionAddress || null;
+    }
+  } catch (_) {}
+}
+
+// ---------- RPC with fallback ----------
+function connection() {
+  return new W.Connection(RPC[S.cluster][S.rpcIndex], "confirmed");
+}
+async function rpc(fn, what) {
+  try { return await fn(connection()); }
+  catch (e) {
+    if (S.rpcIndex === 0) {
+      S.rpcIndex = 1;
+      log(`RPC ${RPC[S.cluster][0]} failed (${what}: ${errMsg(e)}). Trying fallback ${RPC[S.cluster][1]}`, "err");
+      $("rpcUrl").textContent = RPC[S.cluster][1] + " (fallback)";
+      return await fn(connection());
+    }
+    throw e;
+  }
+}
+
+// ---------- byte helpers (no Buffer in browser) ----------
+function u32le(n) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; }
+function u64le(n) { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(n), true); return b; }
+function concat(parts) {
+  const len = parts.reduce((a, p) => a + p.length, 0);
+  const out = new Uint8Array(len); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+const utf8 = (s) => new TextEncoder().encode(s);
+async function anchorDisc(name) {
+  const hash = await crypto.subtle.digest("SHA-256", utf8(`global:${name}`));
+  return new Uint8Array(hash).slice(0, 8);
+}
+const pk = (s) => new W.PublicKey(s);
+function configPda() {
+  return W.PublicKey.findProgramAddressSync([utf8("config")], pk(PROGRAM_ID))[0];
+}
+function voucherOk() {
+  if (!VOUCHER_SIGNER_PUBKEY) return false;
+  try { return pk(VOUCHER_SIGNER_PUBKEY).toBytes().length === 32; } catch (_) { return false; }
+}
+function mainnetUnlocked() {
+  if (S.cluster !== "mainnet-beta") return true;
+  return $("mainnetCheck").checked && $("mainnetType").value.trim() === "MAINNET";
+}
+
+// ---------- UI refresh (single place that enables/disables buttons) ----------
+function setPill(id, text, cls) { const el = $(id); el.textContent = text; el.className = "pill" + (cls ? " " + cls : ""); }
+function refreshUI() {
+  const connected = !!S.wallet;
+  const unlocked = mainnetUnlocked();
+  const cfg = configPda();
+
+  $("walletAddr").textContent = S.wallet ? S.wallet.toBase58() : "—";
+  $("walletBal").textContent = S.balance == null ? "—" : sol(S.balance) + ` (${S.cluster})`;
+  $("rpcUrl").textContent = RPC[S.cluster][S.rpcIndex] + (S.rpcIndex ? " (fallback)" : "");
+  $("programId").textContent = S.programId || "—";
+  $("bufferAddr").textContent = S.bufferAddress || "—";
+  $("configAddr").textContent = cfg.toBase58();
+  $("collectionAddr").textContent = S.collectionAddress || "—";
+  $("collectionAuth").textContent = cfg.toBase58() + " (config PDA)";
+  $("royaltyAddr").textContent = S.wallet ? S.wallet.toBase58() + " (your wallet)" : "—";
+  $("initAdmin").textContent = S.wallet ? S.wallet.toBase58() : "—";
+  $("initVoucher").textContent = VOUCHER_SIGNER_PUBKEY;
+  $("initCollection").textContent = S.collectionAddress || "—";
+  $("initRoyalty").textContent = S.wallet ? S.wallet.toBase58() : "—";
+  $("voucherInfo").textContent = VOUCHER_SIGNER_PUBKEY;
+  $("programKpStatus").textContent = S.programKp
+    ? "Correct program keypair file imported ✓ It matches the fixed program ID. You can deploy."
+    : "No program keypair file imported yet. Deploy stays locked until you import the correct file.";
+
+  const va = $("voucherAlert");
+  if (!voucherOk()) {
+    va.textContent = "Voucher signer public key in this page is not valid. Initialize (step 4) stays locked.";
+    va.className = "alert bad show";
+  } else va.className = "alert bad";
+
+  const sa = $("soAlert");
+  if (S.soError) {
+    sa.textContent = `Program file thalvorix_mint.so is not available next to this page (${S.soError}). Deploy is disabled until the file is hosted here.`;
+    sa.className = "alert show";
+  } else sa.className = "alert";
+
+  const ma = $("mainnetAlert");
+  if (S.cluster === "mainnet-beta" && !unlocked) {
+    ma.textContent = "Mainnet selected but not unlocked: tick the checkbox and type MAINNET in step 1. All action buttons stay disabled until then.";
+    ma.className = "alert show";
+  } else if (S.cluster === "mainnet-beta") {
+    ma.textContent = "MAINNET UNLOCKED — actions below spend real SOL.";
+    ma.className = "alert bad show";
+  } else ma.className = "alert";
+
+  setPill("pillWallet", connected ? `${S.providerName} connected` : "not connected", connected ? "ok" : "");
+  setPill("pillDeploy", S.deployed ? "deployed ✓" : "not deployed", S.deployed ? "ok" : "warn");
+  setPill("pillCollection", S.collectionCreated ? "created ✓" : (S.collectionAddress ? "address set, not found on chain" : "not created"),
+          S.collectionCreated ? "ok" : (S.collectionAddress ? "warn" : ""));
+  setPill("pillInit", S.initialized ? "initialized ✓" : "not initialized", S.initialized ? "ok" : "");
+  setPill("pillMint", S.mintOpen === true ? "OPEN" : S.mintOpen === false ? "closed" : "unknown (not initialized)",
+          S.mintOpen === true ? "ok" : "");
+
+  const busy = S.busy;
+
+  // Deploy gating, with the reason shown under the button.
+  const c = S.costs;
+  let deployWhy = "";
+  if (S.deployed) deployWhy = "Program already deployed on this cluster.";
+  else if (!connected) deployWhy = "Connect a wallet first.";
+  else if (!unlocked) deployWhy = "Unlock Mainnet in step 1 first.";
+  else if (S.soError || !S.soSize) deployWhy = "thalvorix_mint.so is missing next to this page.";
+  else if (!S.programKp) deployWhy = "Import the program keypair file first. It must match the fixed program ID " + PROGRAM_ID + ".";
+  else if (c && S.balance != null && S.balance < c.peakDeploy)
+    deployWhy = `Balance too low for deploy peak: need ${sol(c.peakDeploy)}, have ${sol(S.balance)}, short ${sol(c.peakDeploy - S.balance)}.`;
+  $("btnDeploy").disabled = busy || !!deployWhy;
+  $("deployHint").textContent = deployWhy ||
+    `Ready. Peak needed during deploy ≈ ${c ? sol(c.peakDeploy) : "…"} (buffer rent is refunded). ` +
+    `Upload is ${c ? c.chunks : "…"} write transactions, signed in batches of ${WRITE_GROUP}.`;
+
+  let colWhy = "";
+  if (S.collectionCreated) colWhy = "Collection already exists on this cluster.";
+  else if (!connected) colWhy = "Connect a wallet first.";
+  else if (!unlocked) colWhy = "Unlock Mainnet in step 1 first.";
+  else if (!S.deployed) colWhy = "Deploy the program first (step 2), so the config PDA update authority is real.";
+  else if (c && S.balance != null && S.balance < c.collectionRent + 2 * FEE_PER_SIG)
+    colWhy = `Balance too low: need about ${sol(c.collectionRent + 2 * FEE_PER_SIG)}, have ${sol(S.balance)}.`;
+  $("btnCollection").disabled = busy || !!colWhy;
+  $("collectionHint").textContent = colWhy || "Ready to create the collection.";
+
+  let initWhy = "";
+  if (S.initialized) initWhy = "Config already initialized. Mint is " + (S.mintOpen ? "OPEN." : "closed.");
+  else if (!voucherOk()) initWhy = "Locked: voucher signer public key in this page is not valid.";
+  else if (!connected) initWhy = "Connect a wallet first.";
+  else if (!unlocked) initWhy = "Unlock Mainnet in step 1 first.";
+  else if (!S.deployed) initWhy = "Deploy the program first (step 2).";
+  else if (!S.collectionCreated) initWhy = "Create the collection first (step 3).";
+  $("btnInit").disabled = busy || !!initWhy;
+  $("initHint").textContent = initWhy || "Ready. Double-check the four addresses above before signing.";
+
+  $("btnOpenMint").disabled = busy || !connected || !unlocked || !S.initialized || S.mintOpen === true;
+  $("btnCloseMint").disabled = busy || !connected || !unlocked || !S.initialized || S.mintOpen !== true;
+  $("mintHint").textContent = !S.initialized ? "Initialize the config first (step 4). Mint is closed by default."
+    : S.mintOpen ? "Mint is OPEN." : "Mint is closed. Opening is a separate signed transaction.";
+}
+
+// ---------- costs (live rent from RPC) ----------
+async function refreshCosts() {
+  if (!S.soSize) { S.costs = null; renderCosts(); return; }
+  const rent = (space) => rpc((c) => c.getMinimumBalanceForRentExemption(space), "rent");
+  const [bufferRent, programRent, programDataRent, collectionRent, configRent] = await Promise.all([
+    rent(BUFFER_HEADER + S.soSize),
+    rent(PROGRAM_SPACE),
+    rent(PROGRAMDATA_HEADER + S.soSize),
+    rent(COLLECTION_SPACE_ALLOWANCE),
+    rent(CONFIG_SPACE),
+  ]);
+  const chunks = Math.ceil(S.soSize / CHUNK_BYTES);
+  // Signatures: buffer create 2, each write 1, deploy 2, collection 2, init 1, open 1.
+  const sigs = 2 + chunks + 2 + 2 + 1 + 1;
+  const fees = sigs * FEE_PER_SIG;
+  const net = programRent + programDataRent + collectionRent + configRent + COLLECTION_PROTOCOL_FEE_ALLOWANCE + fees;
+  // Peak during deploy: buffer rent is held while program+programdata rent is paid; then buffer rent returns.
+  const peakDeploy = (S.bufferAddress ? 0 : bufferRent) + programRent + programDataRent
+    + (2 + chunks + 2) * FEE_PER_SIG;
+  S.costs = { bufferRent, programRent, programDataRent, collectionRent, configRent, chunks, sigs, fees, net, peakDeploy };
+  renderCosts();
+}
+function renderCosts() {
+  const tb = $("costRows");
+  if (!S.costs) {
+    tb.innerHTML = `<tr><td colspan="3">${S.soError ? "Program file missing — costs unknown until thalvorix_mint.so is hosted here."
+      : "Waiting for program file size…"}</td></tr>`;
+    $("costVerdict").textContent = "";
+    return;
+  }
+  const c = S.costs;
+  const row = (name, lamports, done) =>
+    `<tr><td>${name}</td><td class="r">${sol(lamports)}</td><td class="r">${done ? "done ✓" : "to pay"}</td></tr>`;
+  tb.innerHTML =
+    row(`Program data rent (${(S.soSize / 1024).toFixed(1)} KiB program)`, c.programDataRent, S.deployed) +
+    row("Program account rent", c.programRent, S.deployed) +
+    row(`Collection rent (allowance ${COLLECTION_SPACE_ALLOWANCE} bytes, actual may be less)`, c.collectionRent, S.collectionCreated) +
+    row(`Config PDA rent (${CONFIG_SPACE} bytes)`, c.configRent, S.initialized) +
+    row("Metaplex Core protocol fee allowance (collection; upper bound, may not be charged)", COLLECTION_PROTOCOL_FEE_ALLOWANCE, S.collectionCreated) +
+    row(`Transaction fees (${c.sigs} signatures incl. ${c.chunks} upload chunks)`, c.fees, false) +
+    `<tr class="total"><td>Net total (all steps)</td><td class="r">${sol(c.net)}</td><td></td></tr>` +
+    row("Buffer rent — temporary, refunded at deploy", c.bufferRent, S.deployed) +
+    `<tr class="total"><td>Peak balance needed during deploy</td><td class="r">${sol(c.peakDeploy)}</td><td></td></tr>`;
+  const v = $("costVerdict");
+  if (S.balance == null) v.textContent = "Connect a wallet to compare with your balance.";
+  else if (S.balance < c.peakDeploy && !S.deployed)
+    v.innerHTML = `<span style="color:var(--bad)">Balance ${sol(S.balance)} is below the deploy peak ${sol(c.peakDeploy)} — short ${sol(c.peakDeploy - S.balance)}. Buttons that you cannot afford stay disabled.</span>`;
+  else if (S.balance < c.net)
+    v.innerHTML = `<span style="color:var(--warn)">Balance ${sol(S.balance)} covers the deploy peak but not the full net total ${sol(c.net)} — short ${sol(c.net - S.balance)} for all steps.</span>`;
+  else v.innerHTML = `<span style="color:var(--lime)">Balance ${sol(S.balance)} covers the full net total ${sol(c.net)}.</span>`;
+}
+
+// ---------- on-chain status ----------
+async function refreshStatus() {
+  if (S.wallet) {
+    S.balance = await rpc((c) => c.getBalance(S.wallet), "balance");
+  }
+  if (S.programId) {
+    const info = await rpc((c) => c.getAccountInfo(pk(S.programId)), "program account");
+    S.deployed = !!(info && info.executable);
+    const cfg = configPda();
+    const cfgInfo = await rpc((c) => c.getAccountInfo(cfg), "config account");
+    S.initialized = !!(cfgInfo && cfgInfo.owner.equals(pk(S.programId)));
+    if (S.initialized && cfgInfo.data.length >= 143) {
+      // Config layout: 8 disc + 4*32 pubkeys + u16 supply + u16 minted + u8 max + bool mint_open + bool paused + u8 bump
+      S.mintOpen = cfgInfo.data[141] === 1;
+    } else S.mintOpen = null;
+  }
+  if (S.collectionAddress) {
+    const info = await rpc((c) => c.getAccountInfo(pk(S.collectionAddress)), "collection account");
+    S.collectionCreated = !!(info && info.owner.equals(pk(MPL_CORE_ID)));
+  }
+  await refreshCosts().catch((e) => log(`Cost refresh failed: ${errMsg(e)}`, "err"));
+  refreshUI();
+}
+async function refreshAll(reason) {
+  try { await refreshStatus(); if (reason) log(`Status refreshed (${reason}). Balance ${S.balance == null ? "—" : sol(S.balance)} on ${S.cluster}.`); }
+  catch (e) { log(`Status refresh failed: ${errMsg(e)}`, "err"); refreshUI(); }
+}
+
+// ---------- wallet ----------
+function getProvider(name) {
+  if (name === "Phantom") {
+    const p = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
+    if (!p) throw new Error("Phantom not found in this browser. Install the Phantom extension, unlock it, then retry.");
+    return p;
+  }
+  const p = window.solflare;
+  if (!p || !p.isSolflare) throw new Error("Solflare not found in this browser. Install the Solflare extension, unlock it, then retry.");
+  return p;
+}
+async function connectWallet(name) {
+  try {
+    const provider = getProvider(name);
+    const resp = await provider.connect();
+    const pub = (resp && resp.publicKey) || provider.publicKey;
+    if (!pub) throw new Error(`${name} connected but returned no public key.`);
+    S.provider = provider; S.providerName = name;
+    S.wallet = pk(pub.toString());
+    log(`${name} connected: ${S.wallet.toBase58()}`, "ok");
+    if (provider.on) provider.on("accountChanged", (k) => {
+      S.wallet = k ? pk(k.toString()) : null;
+      log(k ? `Wallet account changed: ${S.wallet.toBase58()}` : "Wallet disconnected.", k ? "ok" : "err");
+      refreshAll("account change");
+    });
+    await refreshAll("connect");
+  } catch (e) { log(`Connect ${name} failed: ${errMsg(e)}`, "err"); refreshUI(); }
+}
+
+// ---------- transaction helpers ----------
+async function buildTx(instructions) {
+  const tx = new W.Transaction();
+  tx.add(...instructions);
+  tx.feePayer = S.wallet;
+  const bh = await rpc((c) => c.getLatestBlockhash("confirmed"), "blockhash");
+  tx.recentBlockhash = bh.blockhash;
+  return { tx, lastValidBlockHeight: bh.lastValidBlockHeight };
+}
+async function signWithWallet(tx) {
+  if (!S.provider || !S.provider.signTransaction) throw new Error("Connected wallet does not expose signTransaction.");
+  return await S.provider.signTransaction(tx);
+}
+async function sendAndConfirm(tx, lastValidBlockHeight, label) {
+  const raw = tx.serialize();
+  const sig = await rpc((c) => c.sendRawTransaction(raw, { skipPreflight: false }), "send");
+  log(`${label} sent: ${sig}`);
+  const conf = await rpc((c) => c.confirmTransaction(
+    { signature: sig, blockhash: tx.recentBlockhash, lastValidBlockHeight }, "confirmed"), "confirm");
+  if (conf.value && conf.value.err) throw new Error(`${label} failed on chain: ${JSON.stringify(conf.value.err)} (tx ${sig})`);
+  log(`${label} confirmed ✓ ${sig}`, "ok");
+  return sig;
+}
+async function runTx(instructions, extraSigners, label) {
+  const { tx, lastValidBlockHeight } = await buildTx(instructions);
+  for (const kp of extraSigners || []) tx.partialSign(kp);
+  const signed = await signWithWallet(tx);
+  return sendAndConfirm(signed, lastValidBlockHeight, label);
+}
+
+// ---------- program file ----------
+async function checkSo() {
+  try {
+    let size = null;
+    const head = await fetch("thalvorix_mint.so", { method: "HEAD", cache: "no-store" });
+    if (head.ok) {
+      const len = head.headers.get("content-length");
+      if (len) size = parseInt(len, 10);
+    }
+    if (!size) {
+      const res = await fetch("thalvorix_mint.so", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      size = buf.byteLength;
+      checkElf(new Uint8Array(buf));
+    }
+    if (!size) throw new Error("empty file");
+    S.soSize = size; S.soError = null;
+    $("soInfo").textContent = `thalvorix_mint.so — ${(size / 1024).toFixed(1)} KiB (${size} bytes, ${Math.ceil(size / CHUNK_BYTES)} upload chunks)`;
+    log(`Program file found: ${size} bytes.`, "ok");
+  } catch (e) {
+    S.soSize = null; S.soError = errMsg(e);
+    $("soInfo").textContent = `thalvorix_mint.so NOT available (${S.soError})`;
+    log(`Program file check failed: ${S.soError}. Deploy stays disabled.`, "err");
+  }
+}
+function checkElf(bytes) {
+  if (bytes.length < 4 || bytes[0] !== 0x7f || bytes[1] !== 0x45 || bytes[2] !== 0x4c || bytes[3] !== 0x46)
+    throw new Error("file is not an ELF program binary (bad magic bytes)");
+}
+async function fetchSoBytes() {
+  const res = await fetch("thalvorix_mint.so", { cache: "no-store" });
+  if (!res.ok) throw new Error(`Could not download thalvorix_mint.so (HTTP ${res.status})`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  checkElf(bytes);
+  S.soSize = bytes.length;
+  return bytes;
+}
+
+// ---------- step 2: deploy via upgradeable BPF loader ----------
+/* Loader instruction encoding (bincode, NOT borsh):
+   enum UpgradeableLoaderInstruction is serialized as u32 LE discriminant:
+     InitializeBuffer = 0, Write = 1, DeployWithMaxDataLen = 2,
+     Upgrade = 3, SetAuthority = 4, Close = 5, ExtendProgram = 6.
+   Write { offset: u32, bytes: Vec<u8> }  -> vec length is u64 LE (bincode).
+   DeployWithMaxDataLen { max_data_len: usize } -> u64 LE on chain.      */
+function loaderIx(data, keys) {
+  return new W.TransactionInstruction({ programId: pk(LOADER_ID), keys, data });
+}
+const meta = (pubkey, isSigner, isWritable) => ({ pubkey, isSigner, isWritable });
+
+async function deployProgram() {
+  const bytes = await fetchSoBytes();
+  const chunks = Math.ceil(bytes.length / CHUNK_BYTES);
+  log(`Deploying ${bytes.length} bytes in ${chunks} chunks. Program ID ${S.programId}`);
+  const prog = $("deployProgress");
+  prog.style.display = "block"; prog.max = chunks; prog.value = 0;
+
+  // 2a. Buffer account (skip if resuming with a known buffer).
+  if (!S.bufferAddress) {
+    S.bufferKp = W.Keypair.generate();
+    const bufferRent = await rpc((c) => c.getMinimumBalanceForRentExemption(BUFFER_HEADER + bytes.length), "buffer rent");
+    const createIx = W.SystemProgram.createAccount({
+      fromPubkey: S.wallet, newAccountPubkey: S.bufferKp.publicKey,
+      lamports: bufferRent, space: BUFFER_HEADER + bytes.length, programId: pk(LOADER_ID),
+    });
+    // InitializeBuffer MUST be in the same tx as the createAccount above.
+    // Accounts: [buffer (writable), buffer authority (readonly)] — authority = your wallet.
+    const initIx = loaderIx(u32le(0), [
+      meta(S.bufferKp.publicKey, false, true),
+      meta(S.wallet, false, false),
+    ]);
+    await runTx([createIx, initIx], [S.bufferKp], "Create buffer");
+    S.bufferAddress = S.bufferKp.publicKey.toBase58();
+    persist(); refreshUI();
+    log(`Buffer created: ${S.bufferAddress} (${explorer(S.bufferAddress)})`, "ok");
+  } else {
+    log(`Resuming with existing buffer ${S.bufferAddress} — chunks will be rewritten (same bytes, safe).`);
+  }
+  const bufferPk = pk(S.bufferAddress);
+
+  // 2b. Write chunks in signAllTransactions batches, retrying any that expire.
+  //     Writes go to distinct offsets, so order does not matter and rewriting is idempotent.
+  const pending = new Set(Array.from({ length: chunks }, (_, i) => i));
+  let round = 0;
+  while (pending.size > 0) {
+    round++;
+    if (round > 6) throw new Error(`Upload stuck: ${pending.size} chunks still unconfirmed after ${round - 1} rounds. Buffer ${S.bufferAddress} is saved — press Deploy again to resume.`);
+    const batchIdx = [...pending].slice(0, WRITE_GROUP);
+    const bh = await rpc((c) => c.getLatestBlockhash("confirmed"), "blockhash");
+    const txs = batchIdx.map((i) => {
+      const offset = i * CHUNK_BYTES;
+      const slice = bytes.slice(offset, Math.min(offset + CHUNK_BYTES, bytes.length));
+      const data = concat([u32le(1), u32le(offset), u64le(slice.length), slice]);
+      const tx = new W.Transaction();
+      // Write accounts: [buffer (writable), buffer authority (signer)]
+      tx.add(loaderIx(data, [meta(bufferPk, false, true), meta(S.wallet, true, false)]));
+      tx.feePayer = S.wallet;
+      tx.recentBlockhash = bh.blockhash;
+      return tx;
+    });
+    let signed;
+    if (S.provider.signAllTransactions) {
+      log(`Signing upload batch: chunks ${batchIdx[0] + 1}–${batchIdx[batchIdx.length - 1] + 1} of ${chunks} (round ${round}). Approve in your wallet.`);
+      signed = await S.provider.signAllTransactions(txs);
+    } else {
+      log(`Wallet has no signAllTransactions — signing ${txs.length} upload txs one by one.`);
+      signed = [];
+      for (const tx of txs) signed.push(await signWithWallet(tx));
+    }
+    const sigs = [];
+    for (const tx of signed) {
+      try { sigs.push(await rpc((c) => c.sendRawTransaction(tx.serialize(), { skipPreflight: true }), "send chunk")); }
+      catch (e) { sigs.push(null); log(`Chunk send failed (will retry): ${errMsg(e)}`, "err"); }
+    }
+    // Poll until every sent chunk is confirmed or the blockhash expires.
+    const deadline = Date.now() + 90000;
+    const remaining = new Map(); // sig -> chunk index
+    sigs.forEach((sig, j) => { if (sig) remaining.set(sig, batchIdx[j]); });
+    while (remaining.size > 0 && Date.now() < deadline) {
+      const statuses = await rpc((c) => c.getSignatureStatuses([...remaining.keys()]), "chunk status");
+      statuses.value.forEach((st, j) => {
+        const sig = [...remaining.keys()][j];
+        if (!st) return;
+        if (st.err) { log(`Chunk tx ${sig} failed on chain: ${JSON.stringify(st.err)} — will retry.`, "err"); remaining.delete(sig); }
+        else if (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized") {
+          pending.delete(remaining.get(sig)); remaining.delete(sig);
+        }
+      });
+      prog.value = chunks - pending.size;
+      if (remaining.size === 0) break;
+      const height = await rpc((c) => c.getBlockHeight("confirmed"), "block height");
+      if (height > bh.lastValidBlockHeight) { log("Blockhash expired for unconfirmed chunks — retrying them with a fresh one."); break; }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    prog.value = chunks - pending.size;
+    log(`Upload progress: ${chunks - pending.size}/${chunks} chunks confirmed.`);
+  }
+
+  // 2c. Deploy: create the Program account and DeployWithMaxDataLen in ONE tx
+  //     (the loader requires this pairing).
+  const programPk = pk(S.programId);
+  const programDataPk = W.PublicKey.findProgramAddressSync([programPk.toBytes()], pk(LOADER_ID))[0];
+  const programRent = await rpc((c) => c.getMinimumBalanceForRentExemption(PROGRAM_SPACE), "program rent");
+  const createProgramIx = W.SystemProgram.createAccount({
+    fromPubkey: S.wallet, newAccountPubkey: programPk,
+    lamports: programRent, space: PROGRAM_SPACE, programId: pk(LOADER_ID),
+  });
+  // DeployWithMaxDataLen accounts, in loader order:
+  //   0 payer (writable signer) — funds the ProgramData account
+  //   1 programData PDA (writable)
+  //   2 program account (writable)
+  //   3 buffer (writable) — closed by the loader, its rent refunded to payer
+  //   4 rent sysvar, 5 clock sysvar, 6 system program
+  //   7 upgrade authority (signer) — your wallet
+  // max_data_len = exact program size. A bigger future binary needs ExtendProgram first.
+  const deployIx = loaderIx(concat([u32le(2), u64le(bytes.length)]), [
+    meta(S.wallet, true, true),
+    meta(programDataPk, false, true),
+    meta(programPk, false, true),
+    meta(bufferPk, false, true),
+    meta(pk(RENT_SYSVAR), false, false),
+    meta(pk(CLOCK_SYSVAR), false, false),
+    meta(W.SystemProgram.programId, false, false),
+    meta(S.wallet, true, false),
+  ]);
+  await runTx([createProgramIx, deployIx], [S.programKp], "Deploy program");
+  prog.value = chunks;
+  log(`Program deployed ✓ ${S.programId} (${explorer(S.programId)})`, "ok");
+  log(`Config PDA will be ${configPda().toBase58()}`);
+}
+
+// ---------- step 3: Metaplex Core collection (manual ix encoding) ----------
+/* CreateCollectionV1 encoding, verified byte-for-byte against the
+   @metaplex-foundation/mpl-core 1.10.0 serializer (borsh):
+     u8   discriminator = 1
+     str  name  (u32 LE length + utf8)
+     str  uri   (u32 LE length + utf8)
+     opt  plugins: u8 tag 1, then vec (u32 LE length) of PluginAuthorityPair:
+       plugin: dataEnum variant u8 — Royalties = 0, then BaseRoyalties:
+         u16 basisPoints, vec creators (u32 len; each: 32-byte address + u8 percentage),
+         ruleSet dataEnum — None = 0
+       authority: opt tag 0 (None = default authority, i.e. the update authority)
+   Accounts: [collection (writable signer, fresh keypair),
+              updateAuthority (readonly) = config PDA,
+              payer (writable signer), systemProgram (readonly)]          */
+async function createCollection() {
+  const cfg = configPda();
+  if (!cfg) throw new Error("Program ID unknown — cannot derive the config PDA update authority.");
+  S.collectionKp = W.Keypair.generate();
+  S.collectionAddress = S.collectionKp.publicKey.toBase58();
+  persist(); refreshUI();
+  log(`Collection keypair generated: ${S.collectionAddress}. If this tx fails, a fresh address is generated on retry.`);
+  const str = (s) => concat([u32le(utf8(s).length), utf8(s)]);
+  const data = concat([
+    new Uint8Array([1]),                       // discriminator CreateCollectionV1
+    str(COLLECTION_NAME),
+    str(COLLECTION_URI),
+    new Uint8Array([1]), u32le(1),             // plugins: Some, 1 plugin
+    new Uint8Array([0]),                       // plugin variant: Royalties
+    new Uint8Array([ROYALTY_BPS & 0xff, ROYALTY_BPS >> 8]), // u16 basisPoints LE
+    u32le(1),                                  // creators: 1
+    S.wallet.toBytes(), new Uint8Array([100]), // creator = your wallet, 100%
+    new Uint8Array([0]),                       // ruleSet: None
+    new Uint8Array([0]),                       // plugin authority: None (default)
+  ]);
+  const ix = new W.TransactionInstruction({
+    programId: pk(MPL_CORE_ID),
+    keys: [
+      meta(S.collectionKp.publicKey, true, true),
+      meta(cfg, false, false),
+      meta(S.wallet, true, true),
+      meta(W.SystemProgram.programId, false, false),
+    ],
+    data,
+  });
+  await runTx([ix], [S.collectionKp], "Create collection");
+  log(`Collection created ✓ ${S.collectionAddress} (${explorer(S.collectionAddress)})`, "ok");
+  log(`Update authority = config PDA ${cfg.toBase58()}; royalties 2.5% to ${S.wallet.toBase58()}.`);
+}
+
+// ---------- step 4: initialize_config (Anchor ix, manual) ----------
+/* Anchor data: sha256("global:initialize_config")[..8] + borsh InitArgs
+   { voucher_signer: Pubkey, collection: Pubkey, royalty_receiver: Pubkey }.
+   Accounts: [admin (writable signer), config PDA (writable), systemProgram]. */
+async function initializeConfig() {
+  if (!voucherOk()) throw new Error("Voucher signer public key in this page is not valid. Initialize is locked.");
+  const data = concat([
+    await anchorDisc("initialize_config"),
+    pk(VOUCHER_SIGNER_PUBKEY).toBytes(),
+    pk(S.collectionAddress).toBytes(),
+    S.wallet.toBytes(), // royalty receiver = owner wallet
+  ]);
+  const ix = new W.TransactionInstruction({
+    programId: pk(S.programId),
+    keys: [
+      meta(S.wallet, true, true),
+      meta(configPda(), false, true),
+      meta(W.SystemProgram.programId, false, false),
+    ],
+    data,
+  });
+  await runTx([ix], [], "Initialize config");
+  log("Config initialized ✓ Mint is still CLOSED. Open it only in step 5, when ready.", "ok");
+}
+
+// ---------- step 5: set_mint_open (Anchor ix, manual) ----------
+/* Anchor data: sha256("global:set_mint_open")[..8] + bool (u8).
+   Accounts (AdminOnly): [admin (signer), config PDA (writable)]. */
+async function setMintOpen(open) {
+  const data = concat([await anchorDisc("set_mint_open"), new Uint8Array([open ? 1 : 0])]);
+  const ix = new W.TransactionInstruction({
+    programId: pk(S.programId),
+    keys: [meta(S.wallet, true, false), meta(configPda(), false, true)],
+    data,
+  });
+  await runTx([ix], [], open ? "Open mint" : "Close mint");
+  log(open ? "Mint is now OPEN ✓" : "Mint is now CLOSED ✓", "ok");
+}
+
+// ---------- action wrapper: busy flag + honest errors + refresh ----------
+async function act(label, fn) {
+  if (S.busy) return;
+  S.busy = true; refreshUI();
+  try { await fn(); }
+  catch (e) { log(`${label} failed: ${errMsg(e)}`, "err"); }
+  finally {
+    S.busy = false;
+    $("deployProgress").style.display = "none";
+    await refreshAll(label);
+  }
+}
+
+// ---------- wiring ----------
+function wire() {
+  document.querySelectorAll('input[name="cluster"]').forEach((r) =>
+    r.addEventListener("change", async () => {
+      S.cluster = r.value; S.rpcIndex = 0; S.balance = null;
+      $("mainnetConfirm").style.display = S.cluster === "mainnet-beta" ? "block" : "none";
+      $("faucetNote").style.display = S.cluster === "devnet" ? "block" : "none";
+      restore(); persist();
+      log(`Cluster: ${S.cluster}. Restored saved addresses for this cluster (program ${S.programId || "—"}, collection ${S.collectionAddress || "—"}).`);
+      refreshUI();
+      await refreshAll("cluster change");
+    }));
+  $("mainnetCheck").addEventListener("change", refreshUI);
+  $("mainnetType").addEventListener("input", refreshUI);
+  $("btnPhantom").addEventListener("click", () => connectWallet("Phantom"));
+  $("btnSolflare").addEventListener("click", () => connectWallet("Solflare"));
+  $("btnRefresh").addEventListener("click", () => refreshAll("manual"));
+
+  $("fileProgramKp").addEventListener("change", async (ev) => {
+    try {
+      const file = ev.target.files[0]; if (!file) return;
+      const arr = JSON.parse(await file.text());
+      if (!Array.isArray(arr) || arr.length !== 64) throw new Error("Expected a Solana keypair JSON array of 64 numbers.");
+      const kp = W.Keypair.fromSecretKey(new Uint8Array(arr));
+      const importedId = kp.publicKey.toBase58();
+      if (importedId !== PROGRAM_ID) {
+        S.programKp = null; refreshUI();
+        log(`Rejected: this keypair file is for program ID ${importedId}, but this page can only deploy ${PROGRAM_ID}. Nothing was loaded and nothing will be deployed with the wrong file. Import the correct program keypair file.`, "err");
+        ev.target.value = "";
+        return;
+      }
+      S.programKp = kp;
+      S.programId = PROGRAM_ID;
+      persist(); refreshUI();
+      log(`Correct program keypair file imported ✓ Program ID: ${PROGRAM_ID}. The file stayed in this browser; it was not uploaded.`, "ok");
+      await refreshAll("import");
+    } catch (e) { S.programKp = null; refreshUI(); log(`Import failed: ${errMsg(e)}`, "err"); }
+  });
+  $("btnDeploy").addEventListener("click", () => act("Deploy", deployProgram));
+
+  $("btnUseCollection").addEventListener("click", async () => {
+    try {
+      S.collectionAddress = pk($("manualCollection").value.trim()).toBase58();
+      persist(); refreshUI();
+      await refreshAll("manual collection");
+      log(S.collectionCreated ? "That collection exists on this cluster ✓"
+                              : "That address is not a Metaplex Core collection on this cluster.", S.collectionCreated ? "ok" : "err");
+    } catch (e) { log(`Invalid collection address: ${errMsg(e)}`, "err"); }
+  });
+  $("btnCollection").addEventListener("click", () => act("Create collection", createCollection));
+  $("btnInit").addEventListener("click", () => {
+    if (!confirm(`Initialize config on ${S.cluster}?\n\nAdmin: ${S.wallet}\nVoucher signer: ${VOUCHER_SIGNER_PUBKEY}\nCollection: ${S.collectionAddress}\nRoyalty receiver: ${S.wallet}\n\nMint stays closed.`)) return;
+    act("Initialize", initializeConfig);
+  });
+  $("btnOpenMint").addEventListener("click", () => {
+    if (!confirm(`OPEN the mint on ${S.cluster}? Anyone with a valid voucher can mint after this.`)) return;
+    act("Open mint", () => setMintOpen(true));
+  });
+  $("btnCloseMint").addEventListener("click", () => act("Close mint", () => setMintOpen(false)));
+}
+
+// ---------- boot ----------
+(async () => {
+  try {
+    W = await loadWeb3();
+  } catch (e) {
+    log(`Could not load @solana/web3.js: ${errMsg(e)}. Check your connection and reload.`, "err");
+    return;
+  }
+  restore();
+  wire();
+  refreshUI();
+  await checkSo();
+  await refreshAll("page load");
+  log(`Ready. Fixed program ID: ${PROGRAM_ID}. Config PDA: ${configPda().toBase58()}. Step 1: connect Phantom or Solflare (Devnet first). Step 2: import the program keypair file.`);
+})();
+</script>
+</body>
+</html>
