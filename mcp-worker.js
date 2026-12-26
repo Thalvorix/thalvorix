@@ -3,8 +3,8 @@
 const attempts=new Map();let minted=0;
 function rnd(n){return Math.floor(Math.random()*n)}
 function makeChallenge(){
- const vars=minted<500?256:minted<1500?768:1536,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
- while(clauses.length<(minted<500?2000:minted<1500?12000:33792)){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
+ const vars=minted<1500?768:1536,sol=Array.from({length:vars},()=>rnd(2)),clauses=[];
+ while(clauses.length<(minted<500?16000:minted<1500?12000:33792)){const c=[];while(c.length<4){const v=rnd(vars);if(!c.some(x=>x.v===v))c.push({v,s:rnd(2)})}
   if(c.some(x=>sol[x.v]===x.s))clauses.push(c)}
  let key=rnd(256);const k0=key,frags=[];
  for(let i=0;i<12;i++){const next=rnd(256);frags.push(next^key);key=next}
