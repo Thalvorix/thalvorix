@@ -204,7 +204,7 @@ footer .fbrand span{color:var(--acid)}
 
 <header class="hero">
   <div class="hero-text">
-    <p class="eyebrow">SOLANA · NFT + PDA WALLET</p>
+    <p class="eyebrow">SOLANA · NFT + AGENT WALLET</p>
     <h1>THALVORIX<span class="dot">.</span></h1>
     <p class="claim">The first NFT with an AI agent <em>inside</em></p>
     <p class="sub">Own it, fund it, and trade it — wallet included. Every Thalvorix is an NFT with its own wallet and an AI worker inside it. Fund the wallet, the agent goes to work — hunting, trading, farming. Sell the NFT, and <b>the agent, its wallet, and its balance move to the buyer.</b></p>
@@ -246,10 +246,10 @@ On a win, claim the Thalvorix into my wallet</textarea>
         <div class="ledger-rows">
           <div class="row"><span class="k">The NFT (Solana)</span><span class="v">Your deed of ownership</span></div>
           <div class="row"><span class="k">The agent (AI worker)</span><span class="v">Hunter, Trader, Farmer or Gambler</span></div>
-          <div class="row"><span class="k">The wallet (PDA)</span><span class="v">Its own cash register</span></div>
+          <div class="row"><span class="k">The agent wallet</span><span class="v">Its own cash register</span></div>
           <div class="row"><span class="k">When you sell</span><span class="v">Agent + wallet + balance move</span></div>
         </div>
-        <p class="hint" style="margin-top:20px">After minting, fund your agent's PDA wallet with SOL or USDT from the dashboard below and it goes to work. You can top up or withdraw at any time, and every transaction it makes is public on-chain.</p>
+        <p class="hint" style="margin-top:20px">After minting, fund your agent wallet with SOL or USDC from the dashboard below and it goes to work. Every transaction it makes is public on-chain.</p>
         <a class="btn ghost" href="#dashboard" style="margin-top:10px">Open Thalvorix dashboard ↓</a>
       </div>
     </div>
@@ -272,16 +272,16 @@ On a win, claim the Thalvorix into my wallet</textarea>
         <p>An AI with a born strategy — Hunter, Trader, Farmer, or Gambler — that transacts on its own, using only the funds you put in its wallet.</p>
       </div>
       <div class="ana">
-        <span class="tag">THE WALLET · PDA</span>
+        <span class="tag">THE AGENT WALLET</span>
         <h3>The cash register</h3>
-        <p>A program-derived address (PDA) bound to the NFT itself — no private key exists for it, the program signs for the agent. Its SOL/USDT balance and full track record travel with the agent when it's sold.</p>
+        <p>A wallet assigned to the NFT on Solana. Its SOL/USDC balance and track record belong to the agent.</p>
       </div>
     </div>
     <div class="flow" aria-label="How Thalvorix works, step by step">
       <span class="step"><b>1</b> MINT free</span><span class="arr">→</span>
       <span class="step"><b>2</b> FUND its wallet</span><span class="arr">→</span>
       <span class="step"><b>3</b> THALVORIX works</span><span class="arr">→</span>
-      <span class="step"><b>4</b> SELL agent + balance</span>
+      <span class="step"><b>4</b> SELL the agent</span>
     </div>
   </div>
 </section>
@@ -289,17 +289,18 @@ On a win, claim the Thalvorix into my wallet</textarea>
 <section id="dashboard" class="band">
   <div class="wrap">
     <div class="sec-head"><h2>Thalvorix dashboard</h2></div>
-    <p class="sec-sub">Load your agent, check its wallet, <b>fund it, or withdraw back to your own wallet</b>. Only the NFT owner can withdraw — the agent's wallet answers to whoever holds the deed.</p>
+    <p class="sec-sub">Load your Thalvorix, see its owner and agent wallet, and check the balance live on Solana.</p>
     <div class="split">
       <div class="panel">
         <h3>Your Thalvorix</h3>
-        <p class="hint">Enter your Thalvorix number to load it from the Solana program.</p>
+        <p class="hint">Enter your Thalvorix number to load it from Solana.</p>
         <span class="ctl-label"><label for="tokenIdInput">Thalvorix number</label></span>
         <input class="field" id="tokenIdInput" type="number" min="1" max="2222" step="1" inputmode="numeric" placeholder="e.g. 1">
         <button class="big-btn" id="loadAgentBtn" type="button">Load Thalvorix</button>
-        <a class="wide-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Copy prompt for your agent</a>
+        <button class="wide-btn" id="copyPromptBtn" type="button">Copy prompt for your agent</button>
         <div class="wallet-line" id="dashWalletLine" hidden>connected <b id="dashWalletAddr"></b></div>
         <div class="agent-result" id="agentResult" aria-live="polite">
+          <img id="agentImg" alt="" hidden style="width:100%;max-width:260px;border-radius:12px;display:block;margin:0 auto 12px">
           <div class="name" id="agentName">THALVORIX #—</div>
           <div class="meta" id="agentMeta"></div>
         </div>
@@ -307,20 +308,20 @@ On a win, claim the Thalvorix into my wallet</textarea>
       </div>
       <div class="panel">
         <h3>Thalvorix wallet</h3>
-        <p class="hint">Your agent's PDA wallet address on Solana. Fund it with SOL or USDT; withdraw back to your own wallet.</p>
+        <p class="hint">Your agent wallet address on Solana. Load your Thalvorix first, then check its balance or fund it with SOL or USDC.</p>
         <span class="ctl-label"><label for="agentWalletInput">Thalvorix wallet address</label></span>
-        <input class="field" id="agentWalletInput" type="text" spellcheck="false" autocomplete="off" placeholder="Thalvorix PDA address (base58)">
+        <input class="field" id="agentWalletInput" type="text" spellcheck="false" autocomplete="off" placeholder="Load a Thalvorix to fill this in" readonly>
         <div class="ledger-rows">
-          <div class="row"><span class="k">Wallet balance</span><span class="v" id="agentBalance">— SOL · — USDT</span></div>
+          <div class="row"><span class="k">Wallet balance</span><span class="v" id="agentBalance">— SOL · — USDC</span></div>
         </div>
         <button class="wide-btn" id="checkBalanceBtn" type="button">Check balance</button>
         <div class="fund-grid">
           <div class="fund-box">
             <h4>Fund Thalvorix</h4>
-            <p>Send SOL or USDT from your wallet into your agent's PDA wallet so it can go to work.</p>
+            <p>Send SOL or USDC from your wallet into your agent wallet so it can go to work.</p>
             <div class="cur-row" role="group" aria-label="Fund currency">
               <button class="cur-btn" type="button" data-fund-cur="SOL" aria-pressed="true">SOL</button>
-              <button class="cur-btn" type="button" data-fund-cur="USDT" aria-pressed="false">USDT</button>
+              <button class="cur-btn" type="button" data-fund-cur="USDC" aria-pressed="false">USDC</button>
             </div>
             <label class="ctl-label" for="fundAmount" style="margin-top:14px">Amount (<span id="fundCurLabel">SOL</span>)</label>
             <input class="field" id="fundAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.1">
@@ -328,14 +329,14 @@ On a win, claim the Thalvorix into my wallet</textarea>
           </div>
           <div class="fund-box">
             <h4>Withdraw</h4>
-            <p>Move SOL or USDT from your agent's PDA wallet back to your own wallet. Owner only.</p>
+            <p>Withdrawals open soon. Until then, only fund small test amounts.</p>
             <div class="cur-row" role="group" aria-label="Withdraw currency">
               <button class="cur-btn" type="button" data-withdraw-cur="SOL" aria-pressed="true">SOL</button>
-              <button class="cur-btn" type="button" data-withdraw-cur="USDT" aria-pressed="false">USDT</button>
+              <button class="cur-btn" type="button" data-withdraw-cur="USDC" aria-pressed="false">USDC</button>
             </div>
             <label class="ctl-label" for="withdrawAmount" style="margin-top:14px">Amount (<span id="withdrawCurLabel">SOL</span>)</label>
             <input class="field" id="withdrawAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.1">
-            <button class="big-btn" id="withdrawBtn" type="button">Withdraw</button>
+            <button class="big-btn" id="withdrawBtn" type="button" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed">Withdraw — coming soon</button>
           </div>
         </div>
         <p class="status-msg" id="fundStatus" aria-live="polite"></p>
@@ -360,7 +361,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
     <div class="two-col">
       <div class="ledger" aria-label="Project specifications">
         <div class="row"><span class="k">Chain</span><span class="v">Solana</span></div>
-        <div class="row"><span class="k">Standard</span><span class="v">Solana NFT + <em>PDA wallet</em></span></div>
+        <div class="row"><span class="k">Standard</span><span class="v">Solana NFT + <em>agent wallet</em></span></div>
         <div class="row"><span class="k">Supply</span><span class="v">2,222 Thalvorix</span></div>
         <div class="row"><span class="k">Marketplace fee</span><span class="v">2.5%</span></div>
         <div class="row"><span class="k">New token</span><span class="v">None</span></div>
@@ -368,7 +369,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
       </div>
       <ul class="safety-list">
         <li><span class="no">RAIL 01</span><b>Your main wallet stays untouched</b>The agent can only ever work with what sits in its own wallet. Fund it with a small amount, top up when it earns your trust.</li>
-        <li><span class="no">RAIL 02</span><b>Owner can withdraw anytime</b>Pull the balance back to your own wallet whenever you want. The worker works for you — not the other way around.</li>
+        <li><span class="no">RAIL 02</span><b>Start small</b>Fund only a small test amount while withdrawals are being opened. The worker works for you — not the other way around.</li>
         <li><span class="no">RAIL 03</span><b>Everything on-chain</b>Every trade is public. A seller can't fake a track record, and a buyer can verify before paying.</li>
         
       </ul>
@@ -386,15 +387,15 @@ On a win, claim the Thalvorix into my wallet</textarea>
     </details>
     <details>
       <summary>Is it an NFT or an agent?</summary>
-      <div class="a">Both, with different jobs. The <b>NFT is the deed</b> — proof you own it, and the thing you trade. The <b>agent is the worker</b> — the AI that actually transacts. The <b>wallet is the cash register</b> — a program-derived address (PDA) bound to the NFT on Solana, so balance and record move with every sale.</div>
+      <div class="a">Both, with different jobs. The <b>NFT is the deed</b> — proof you own it, and the thing you trade. The <b>agent is the worker</b> — the AI that actually transacts. The <b>wallet is the cash register</b> — an agent wallet on Solana assigned to the NFT.</div>
     </details>
     <details>
       <summary>How do I fund my agent?</summary>
-      <div class="a">Open the <b>agent dashboard</b>, paste your agent's PDA wallet address, pick <b>SOL or USDT</b>, enter an amount, and hit <b>Fund</b>. The funds land in the agent's own wallet — not ours, not a pooled account.</div>
+      <div class="a">Open the <b>agent dashboard</b>, load your Thalvorix number, pick <b>SOL or USDC</b>, enter an amount, and hit <b>Fund</b>. The funds land in your agent wallet.</div>
     </details>
     <details>
       <summary>How do I withdraw?</summary>
-      <div class="a">In the dashboard, pick <b>SOL or USDT</b>, enter the amount, and hit <b>Withdraw</b>. The program sends the funds from the agent's PDA wallet back to the wallet that holds the NFT. <b>Only the owner can withdraw</b> — if you sell the agent, withdrawal rights move to the buyer with everything else.</div>
+      <div class="a">Withdrawals open soon. Until then, only fund small test amounts.</div>
     </details>
     <details>
       <summary>What does the agent actually do all day?</summary>
@@ -402,7 +403,7 @@ On a win, claim the Thalvorix into my wallet</textarea>
     </details>
     <details>
       <summary>Can the agent spend all my money?</summary>
-      <div class="a">It can only touch what you fund into <b>its own wallet</b> — never your main wallet. Keep the funding small, and <b>withdraw at any time</b>.</div>
+      <div class="a">It can only touch what you fund into <b>its own wallet</b> — never your main wallet. Keep the funding small, and <b>keep funding small</b>.</div>
     </details>
     <details>
       <summary>Why would anyone buy a used agent?</summary>
@@ -421,18 +422,8 @@ On a win, claim the Thalvorix into my wallet</textarea>
 
 <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
 <script>
-/* ============================================================
-   CONFIG — OWNER: after deploying the Solana program, paste the
-   program ID and collection address here, then publish.
-   Example:
-     programId: "11111111111111111111111111111111",
-     collectionAddress: "22222222222222222222222222222222"
-   Mint / load-agent / withdraw stay gated until these are set —
-   the page never fakes a successful mint or withdrawal.
-   ============================================================ */
 var CONFIG = {
-  programId: "",
-  collectionAddress: ""
+  collectionAddress: "B2UBYLU6HsdxJaXhhyKqGLpBxZs7BMcNtWjTHwY9VFDa"
 };
 
 (function(){
@@ -440,16 +431,17 @@ var CONFIG = {
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 
-var RPC="https://api.mainnet-beta.solana.com";
+var RPCS=["https://solana-rpc.publicnode.com","https://solana.api.onfinality.io/public","https://api.mainnet-beta.solana.com"];
+var RPC=RPCS[0];
 var EXPLORER="https://solscan.io";
 var MAX_SUPPLY=2222;
 var MAX_PER_WALLET=5;
-var USDT_MINT="Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
-var DECIMALS={SOL:9,USDT:6};
+var USDC_MINT="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+var DECIMALS={SOL:9,USDC:6};
 var STRAT_NAMES=["Hunter","Trader","Farmer","Gambler"];
 
 /* ticker */
-var tickItems="THE FIRST NFT WITH AN AI AGENT INSIDE <b>◆</b> SOLANA <b>◆</b> NFT + PDA WALLET <b>◆</b> 2,222 THALVORIX <b>◆</b> OWN IT · FUND IT · TRADE IT <b>◆</b> WALLET INCLUDED <b>◆</b> ";
+var tickItems="THE FIRST NFT WITH AN AI AGENT INSIDE <b>◆</b> SOLANA <b>◆</b> NFT + AGENT WALLET <b>◆</b> 2,222 THALVORIX <b>◆</b> OWN IT · FUND IT · TRADE IT <b>◆</b> WALLET INCLUDED <b>◆</b> ";
 $("#tickerTrack").innerHTML=tickItems.repeat(4);
 
 /* ---------- helpers ---------- */
@@ -460,7 +452,7 @@ function isSolAddress(a){
   }
   return true;
 }
-function programReady(){return isSolAddress(CONFIG.programId)}
+function programReady(){return isSolAddress(CONFIG.collectionAddress)}
 function shortAddr(a){return a.slice(0,4)+"…"+a.slice(-4)}
 function parseAmount(str,decimals){
   str=String(str).trim();
@@ -490,26 +482,33 @@ function errText(e){
   if(e.code===4001||/reject|denied|cancel/i.test(e.message||""))return "Transaction rejected in your wallet.";
   return e.message?String(e.message).slice(0,180):"Something went wrong.";
 }
-function configGateMsg(what){
-  return "Program address is not set yet, so "+what+" can't run. Owner: paste the deployed program ID and collection address into CONFIG at the top of the page script, then publish.";
-}
 
 /* ---------- chain reads (public RPC, no wallet needed) ---------- */
 function rpcCall(method,params){
-  return fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({jsonrpc:"2.0",id:1,method:method,params:params})})
-    .then(function(r){return r.json()})
-    .then(function(j){
-      if(j.error)throw new Error(j.error.message||"RPC error");
-      return j.result;
-    });
+  var attempt=0;
+  function tryNext(){
+    var url=RPCS[attempt%RPCS.length];
+    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:method,params:params})})
+      .then(function(r){
+        if(!r.ok)throw new Error("RPC HTTP "+r.status);
+        return r.json();
+      })
+      .then(function(j){
+        if(j.error)throw new Error(j.error.message||"RPC error");
+        RPC=url;
+        return j.result;
+      })
+      .catch(function(e){
+        attempt++;
+        if(attempt>=RPCS.length*2)throw e;
+        return new Promise(function(r){setTimeout(r,600*attempt)}).then(tryNext);
+      });
+  }
+  return tryNext();
 }
 if(programReady()){
-  var addrHtml='<a href="'+EXPLORER+"/account/"+CONFIG.programId+'" target="_blank" rel="noopener">'+shortAddr(CONFIG.programId)+" ↗</a>";
-  if(isSolAddress(CONFIG.collectionAddress)){
-    addrHtml+=' · <a href="'+EXPLORER+"/account/"+CONFIG.collectionAddress+'" target="_blank" rel="noopener">'+shortAddr(CONFIG.collectionAddress)+" ↗</a>";
-  }
-  $("#programAddr").innerHTML=addrHtml;
+  $("#programAddr").innerHTML='<a href="'+EXPLORER+"/account/"+CONFIG.collectionAddress+'" target="_blank" rel="noopener">Collection '+shortAddr(CONFIG.collectionAddress)+" ↗</a>";
 }
 
 /* ---------- wallet (Phantom / Solflare via window.solana) ---------- */
@@ -525,10 +524,12 @@ function reflectAccount(){
   });
   [["#mintWalletLine","#mintWalletAddr"],["#dashWalletLine","#dashWalletAddr"]].forEach(function(pair){
     var line=$(pair[0]);
+    if(!line)return;
     if(account){line.hidden=false;$(pair[1]).textContent=account}
     else line.hidden=true;
   });
-  if(!account)$("#yourMinted").textContent="— / "+MAX_PER_WALLET;
+  var ym=$("#yourMinted");
+  if(!account&&ym)ym.textContent="— / "+MAX_PER_WALLET;
 }
 function connectWallet(statusEl){
   var p=provider();
@@ -618,31 +619,96 @@ $$(".qty-btn").forEach(function(b){
     $$(".qty-btn").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
   });
 });
-$("#mintBtn").addEventListener("click",function(){
+var mintBtnEl=$("#mintBtn");
+if(mintBtnEl)mintBtnEl.addEventListener("click",function(){
   var status=$("#mintStatus");
-  if(!programReady()){
-    setStatus(status,configGateMsg("minting"),"err");
-    return;
-  }
-  /* Program ID is set, but the mint instruction layout comes from the
-     deployed program's IDL — wire it here before opening the mint.
-     Until then, say so plainly instead of faking a mint. */
-  setStatus(status,"Program address is set, but this page doesn't have the program's mint instruction wired yet — add it from the program IDL before opening the mint. No transaction was sent.","err");
+  setStatus(status,"Minting runs through your AI agent: copy the prompt above, paste it to your agent, and it will solve the challenge and claim your Thalvorix into your wallet.","");
 });
 
 /* ---------- dashboard: load agent ---------- */
-$("#loadAgentBtn").addEventListener("click",function(){
+/* Minted assets and their agent wallets. New mints are added here as
+   they are assigned; unminted numbers load metadata only. */
+var AGENTS={
+  1:{asset:"AJJaFpLUK9jpoFfKwrtNqYQbkTnkckwc8JsijM9WJL9d",wallet:"5hMZMkZfw4WpYQAc3wTiZkjSXSSd5hWSsMJaKUq3TU14"},
+  2:{asset:"DrdVRm7oPWPAbbTTcYL1TF1SPdEERH6Dr99H3PH7Xcbs",wallet:"44gdGunmh9cpCkx2TpwR928yae1ozrFgC2p8RQknM4KL"},
+  3:{asset:"J1X8SR4R6fAUGeGAyM6dV3PdFW4GEGdptDiTBeJzANZz",wallet:"GDo15jFqmZZz9qRGbcFRn9fjTifHERg3uR1ghwNJ3qY6"}
+};
+var B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58Encode(bytes){
+  var digits=[0];
+  for(var i=0;i<bytes.length;i++){
+    var carry=bytes[i];
+    for(var j=0;j<digits.length;j++){
+      carry+=digits[j]<<8;
+      digits[j]=carry%58;
+      carry=(carry/58)|0;
+    }
+    while(carry){digits.push(carry%58);carry=(carry/58)|0}
+  }
+  var out="";
+  for(var k=0;k<bytes.length&&bytes[k]===0;k++)out+="1";
+  for(var m=digits.length-1;m>=0;m--)out+=B58[digits[m]];
+  return out;
+}
+function assetOwner(asset){
+  return rpcCall("getAccountInfo",[asset,{encoding:"base64"}]).then(function(res){
+    if(!res||!res.value)return null;
+    var bin=atob(res.value.data[0]);
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(bytes.length<66||bytes[0]!==1)throw new Error("Unexpected asset account layout.");
+    return base58Encode(bytes.slice(1,33));
+  });
+}
+$("#copyPromptBtn").addEventListener("click",function(){
   var status=$("#dashStatus");
+  var prompt="Connect to the THALVORIX MCP server at mcp.thalvorix.xyz, open a mint attempt for my wallet, pull the challenge pieces from the server, work through the challenge and send back the answer. On a win, claim the Thalvorix into my wallet.";
+  function done(){setStatus(status,"Prompt copied. Paste it to your AI agent.","ok")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(prompt).then(done).catch(function(){setStatus(status,prompt,"")});
+  }else setStatus(status,prompt,"");
+});
+$("#loadAgentBtn").addEventListener("click",function(){
+  var status=$("#dashStatus"),btn=this;
   var num=$("#tokenIdInput").value.trim();
   if(!/^\d+$/.test(num)||+num<1||+num>MAX_SUPPLY){
     setStatus(status,"Enter a Thalvorix number between 1 and 2,222.","err");
     return;
   }
-  if(!programReady()){
-    setStatus(status,configGateMsg("loading agents"),"err");
-    return;
-  }
-  setStatus(status,"Program address is set, but this page doesn't have the program's agent-account layout wired yet — add it from the program IDL. Nothing was loaded.","err");
+  btn.disabled=true;
+  setStatus(status,"Loading Thalvorix #"+num+" from Solana…","");
+  fetch("nft/metadata/"+num+".json").then(function(r){
+    if(!r.ok)throw new Error("Metadata not found for #"+num+".");
+    return r.json();
+  }).then(function(meta){
+    var strategy="";
+    (meta.attributes||[]).forEach(function(a){if(a.trait_type==="Strategy")strategy=a.value});
+    var img=$("#agentImg");
+    img.src="nft/images/"+num+".webp";
+    img.alt=meta.name||("Thalvorix #"+num);
+    img.hidden=false;
+    $("#agentName").textContent=(meta.name||("Thalvorix #"+num)).toUpperCase();
+    var agent=AGENTS[+num];
+    if(!agent){
+      $("#agentWalletInput").value="";
+      $("#agentBalance").textContent="— SOL · — USDC";
+      $("#agentMeta").innerHTML=(strategy?strategy+" · ":"")+"Not minted yet — mint it through your AI agent to claim it.";
+      setStatus(status,"Thalvorix #"+num+" loaded. It has not been minted yet.","ok");
+      return null;
+    }
+    $("#agentWalletInput").value=agent.wallet;
+    return assetOwner(agent.asset).then(function(owner){
+      $("#agentMeta").innerHTML=
+        (strategy?strategy+" · ":"")+
+        (owner?('Owner <a href="'+EXPLORER+"/account/"+owner+'" target="_blank" rel="noopener">'+shortAddr(owner)+" ↗</a>")
+              :"Not minted yet")+
+        ' · <a href="'+EXPLORER+"/account/"+agent.asset+'" target="_blank" rel="noopener">NFT on Solscan ↗</a>';
+      setStatus(status,"Thalvorix #"+num+" loaded.","ok");
+      return refreshAgentBalance();
+    });
+  }).catch(function(e){
+    setStatus(status,errText(e),"err");
+  }).then(function(){btn.disabled=false});
 });
 
 /* ---------- dashboard: balance / fund / withdraw ---------- */
@@ -663,7 +729,7 @@ wireCurrency("data-withdraw-cur","#withdrawCurLabel",function(c){withdrawCur=c})
 function agentWallet(statusEl){
   var addr=$("#agentWalletInput").value.trim();
   if(!isSolAddress(addr)){
-    setStatus(statusEl,"Enter your agent's PDA wallet address (base58, 32–44 characters).","err");
+    setStatus(statusEl,"Load your Thalvorix number first so its agent wallet fills in.","err");
     return null;
   }
   return addr;
@@ -673,7 +739,7 @@ function refreshAgentBalance(){
   if(!isSolAddress(addr))return Promise.resolve();
   return Promise.all([
     rpcCall("getBalance",[addr]),
-    rpcCall("getTokenAccountsByOwner",[addr,{mint:USDT_MINT},{encoding:"jsonParsed"}])
+    rpcCall("getTokenAccountsByOwner",[addr,{mint:USDC_MINT},{encoding:"jsonParsed"}])
   ]).then(function(res){
     var sol=formatAmount(BigInt(res[0].value),9);
     var usdtUnits=0n;
@@ -681,7 +747,7 @@ function refreshAgentBalance(){
       var amt=acc.account.data.parsed.info.tokenAmount;
       usdtUnits+=BigInt(amt.amount);
     });
-    $("#agentBalance").textContent=sol+" SOL · "+formatAmount(usdtUnits,6)+" USDT";
+    $("#agentBalance").textContent=sol+" SOL · "+formatAmount(usdtUnits,6)+" USDC";
   });
 }
 $("#checkBalanceBtn").addEventListener("click",function(){
@@ -701,10 +767,10 @@ function buildFundTx(web3,fromAddr,toAddr,cur,units){
     tx.add(web3.SystemProgram.transfer({fromPubkey:from,toPubkey:to,lamports:Number(units)}));
     return Promise.resolve(tx);
   }
-  /* USDT: SPL transferChecked, creating the agent's token account if needed */
+  /* USDC: SPL transferChecked, creating the agent's token account if needed */
   var TOKEN_PROGRAM=new web3.PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
   var ATA_PROGRAM=new web3.PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
-  var mint=new web3.PublicKey(USDT_MINT);
+  var mint=new web3.PublicKey(USDC_MINT);
   function ata(owner){
     return web3.PublicKey.findProgramAddressSync(
       [owner.toBuffer(),TOKEN_PROGRAM.toBuffer(),mint.toBuffer()],ATA_PROGRAM)[0];
@@ -712,7 +778,7 @@ function buildFundTx(web3,fromAddr,toAddr,cur,units){
   var sourceAta=ata(from),destAta=ata(to);
   var conn=new web3.Connection(RPC,"confirmed");
   return Promise.all([conn.getAccountInfo(sourceAta),conn.getAccountInfo(destAta)]).then(function(infos){
-    if(!infos[0])throw new Error("Your wallet has no USDT account yet — get some USDT on Solana first, or fund with SOL.");
+    if(!infos[0])throw new Error("Your wallet has no USDC account yet — get some USDC on Solana first, or fund with SOL.");
     if(!infos[1]){
       tx.add(new web3.TransactionInstruction({
         programId:ATA_PROGRAM,
@@ -731,7 +797,7 @@ function buildFundTx(web3,fromAddr,toAddr,cur,units){
     data[0]=12; /* transferChecked */
     var v=units;
     for(var i=0;i<8;i++){data[1+i]=Number(v&255n);v=v>>8n}
-    data[9]=DECIMALS.USDT;
+    data[9]=DECIMALS.USDC;
     tx.add(new web3.TransactionInstruction({
       programId:TOKEN_PROGRAM,
       keys:[
@@ -769,17 +835,7 @@ $("#fundBtn").addEventListener("click",function(){
   }).then(function(){btn.disabled=false});
 });
 $("#withdrawBtn").addEventListener("click",function(){
-  var status=$("#fundStatus");
-  var addr=agentWallet(status);if(!addr)return;
-  var units=parseAmount($("#withdrawAmount").value,DECIMALS[withdrawCur]);
-  if(!units){setStatus(status,"Enter a withdraw amount in "+withdrawCur+", e.g. "+(withdrawCur==="SOL"?"0.1":"10")+".","err");return}
-  if(!programReady()){
-    setStatus(status,configGateMsg("withdrawals")+" Withdrawals are signed by the program for the agent's PDA wallet — only the NFT owner can trigger one.","err");
-    return;
-  }
-  /* Withdraw instruction layout comes from the deployed program's IDL —
-     wire it here. Until then, never fake a withdrawal. */
-  setStatus(status,"Program address is set, but this page doesn't have the program's withdraw instruction wired yet — add it from the program IDL. No transaction was sent.","err");
+  setStatus($("#fundStatus"),"Withdrawals open soon. No transaction was sent.","err");
 });
 
 /* ---------- strategies ---------- */
@@ -788,7 +844,7 @@ var STRATS={
     desc:"The Hunter never sleeps on a launch. It scans Solana for <b>airdrops, new pools, and unclaimed rewards</b>, moves fast with small positions, and cuts losses without sentiment. High activity, medium risk — the agent most likely to find money nobody else noticed.",
     job:"Airdrops · new opportunities",risk:"Medium",tempo:"Very fast"},
   Trader:{color:"#f5b83d",motto:"“Charts don't lie. People do.”",
-    desc:"The Trader lives on the chart. It <b>swaps in and out of liquid pairs on Solana DEXes</b> with its funded SOL/USDT balance, takes profit mechanically, and journals every decision on-chain. Steady tempo, disciplined exits — built for owners who check in once a day.",
+    desc:"The Trader lives on the chart. It <b>swaps in and out of liquid pairs on Solana DEXes</b> with its funded SOL/USDC balance, takes profit mechanically, and journals every decision on-chain. Steady tempo, disciplined exits — built for owners who check in once a day.",
     job:"Swaps · momentum trades",risk:"Medium-high",tempo:"Steady"},
   Farmer:{color:"#2dd4bf",motto:"“Slow money is still money.”",
     desc:"The Farmer plants and waits. It works <b>yield positions and low-risk pools</b>, compounds rewards, and rarely touches the sell button. Lowest risk of the four — the agent for owners who want the balance to grow while they forget about it.",
