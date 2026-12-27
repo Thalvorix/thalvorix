@@ -891,3 +891,13 @@ selectStrat("Hunter");
   if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')showImage();});
 })();
 </script>
+
+<script>
+(function(){
+  document.querySelectorAll('.panel').forEach(function(p){var h=p.querySelector('h3');if(h&&h.textContent.indexOf('Thalvorix wallet')!==-1){var hint=p.querySelector('.hint');if(hint)hint.textContent='Load your Thalvorix number to see its balance.';}});
+  function reveal(){var r=document.querySelector('#agentResult');if(r){r.hidden=false;r.classList.add('show');}}
+  ['#loadAgentBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',reveal);});
+  var input=document.querySelector('#tokenIdInput');
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')reveal();});
+})();
+</script>
