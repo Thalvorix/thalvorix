@@ -901,3 +901,31 @@ selectStrat("Hunter");
   if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')reveal();});
 })();
 </script>
+
+<script>
+(function(){
+  var DEMO_MINTED=[1,2,3];
+  function hash01(n,salt){var x=Math.sin(n*127.1+salt*311.7)*43758.5453123;return x-Math.floor(x);}
+  function balanceFor(n){
+    if(hash01(n,1)<0.001)return 100;
+    return Math.round((1+19*hash01(n,2))*100)/100;
+  }
+  function apply(){
+    var input=document.querySelector('#tokenIdInput');
+    var n=input?parseInt(input.value,10):NaN;
+    var meta=document.querySelector('#agentMeta');
+    var bal=document.querySelector('#agentBalance');
+    if(DEMO_MINTED.indexOf(n)===-1){
+      if(meta)meta.textContent='Not minted yet';
+      if(bal)bal.textContent='Not minted yet';
+      return;
+    }
+    var text='$'+balanceFor(n).toFixed(2)+' USDC';
+    if(meta)meta.textContent='Balance: '+text;
+    if(bal){bal.textContent=text;bal.style.color='#8ee63a';}
+  }
+  ['#loadAgentBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',apply);});
+  var input=document.querySelector('#tokenIdInput');
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
+})();
+</script>
