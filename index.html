@@ -834,27 +834,60 @@ selectStrat("Hunter");
 <script>
 (function(){
   var DEMO_MINTED=[1,2,3];
-  var s=document.createElement('section');
-  s.id='check-balance';
-  s.style.cssText='max-width:1100px;margin:0 auto;padding:56px 24px;';
-  s.innerHTML='<h2 style="color:#8ee63a;margin:0 0 12px;">Check balance</h2>'+
-    '<p style="margin:0 0 20px;opacity:.85;">Enter a minted THALVORIX NFT number to see its balance.</p>'+
-    '<label for="cbNum" style="display:block;margin:0 0 8px;font-weight:700;">NFT number</label>'+
-    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">'+
-    '<input id="cbNum" type="number" min="1" step="1" placeholder="e.g. 1" style="padding:12px 14px;border:1px solid #8ee63a;border-radius:8px;background:transparent;color:inherit;font:inherit;min-width:180px;">'+
-    '<button id="cbBtn" type="button" style="padding:12px 22px;border:0;border-radius:8px;background:#8ee63a;color:#0a0f05;font:inherit;font-weight:800;cursor:pointer;">Check</button></div>'+
-    '<p id="cbOut" aria-live="polite" style="margin:18px 0 0;font-size:1.25rem;font-weight:800;color:#8ee63a;"></p>';
-  var anchor=document.querySelector('#strategies');
-  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(s,anchor);}else{document.body.appendChild(s);}
-  function check(){
-    var n=parseInt(document.getElementById('cbNum').value,10);
-    var out=document.getElementById('cbOut');
-    if(DEMO_MINTED.indexOf(n)!==-1){out.textContent='THALVORIX #'+n+' \u2014 $100 USDC';}
-    else{out.textContent='Not minted yet';}
+  function $(s){return document.querySelector(s);}
+  function removeEl(el){if(el&&el.parentNode)el.parentNode.removeChild(el);}
+  removeEl($('#check-balance'));
+  var addrInput=$('#agentWalletInput');
+  if(addrInput){var lab=document.querySelector('label[for="agentWalletInput"]');removeEl(lab);removeEl(addrInput);}
+  removeEl($('#dashWalletLine'));removeEl($('#mintWalletLine'));
+  var bal=$('#agentBalance');if(bal)bal.textContent='\u2014';
+  var panels=document.querySelectorAll('.dash-panel');
+  panels.forEach(function(p){var h=p.querySelector('h3');if(h&&h.textContent.indexOf('Thalvorix wallet')!==-1){var hint=p.querySelector('.hint');if(hint)hint.textContent='Load your Thalvorix number to see its balance.';}});
+  function currentNum(){var el=$('#tokenIdInput');return el?parseInt(el.value,10):NaN;}
+  function showBalance(){
+    var n=currentNum();var minted=DEMO_MINTED.indexOf(n)!==-1;
+    var name=$('#agentName'),meta=$('#agentMeta'),res=$('#agentResult'),status=$('#dashStatus');
+    if(res)res.hidden=false;
+    if(name)name.textContent=isNaN(n)?'THALVORIX':'THALVORIX #'+n;
+    if(meta)meta.textContent=minted?'Balance: $100 USDC':'Not minted yet';
+    if(bal){bal.textContent=minted?'$100 USDC':'Not minted yet';bal.style.color='#8ee63a';}
+    if(status)status.textContent='';
+    return minted;
   }
-  document.getElementById('cbBtn').addEventListener('click',check);
-  document.getElementById('cbNum').addEventListener('keydown',function(e){if(e.key==='Enter'){check();}});
-  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  var node;while(node=walker.nextNode()){if(node.nodeValue.indexOf('MINT free')!==-1){node.nodeValue=node.nodeValue.replace('MINT free','MINT');}}
+  function rewire(id,fn){var old=$(id);if(!old)return;var neo=old.cloneNode(true);old.parentNode.replaceChild(neo,old);neo.addEventListener('click',fn);}
+  rewire('#loadAgentBtn',showBalance);
+  rewire('#checkBalanceBtn',showBalance);
+  var tokenInput=$('#tokenIdInput');
+  if(tokenInput)tokenInput.addEventListener('keydown',function(e){if(e.key==='Enter')showBalance();});
+  rewire('#fundBtn',function(){var st=$('#fundStatus');if(!showBalance()){if(st)st.textContent='Not minted yet';return;}var amt=$('#fundAmount');if(st)st.textContent='Funded '+(amt&&amt.value?amt.value:'')+' (demo)';});
+  rewire('#withdrawBtn',function(){var st=$('#fundStatus');if(!showBalance()){if(st)st.textContent='Not minted yet';return;}var amt=$('#withdrawAmount');if(st)st.textContent='Withdrew '+(amt&&amt.value?amt.value:'')+' (demo)';});
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;
+  while(node=walker.nextNode()){
+    if(node.nodeValue.indexOf('MINT free')!==-1)node.nodeValue=node.nodeValue.replace('MINT free','MINT');
+    if(node.nodeValue.indexOf('PDA wallet address')!==-1)node.nodeValue=node.nodeValue.replace(/paste your agent's PDA wallet address,?\s*/i,'load your Thalvorix number, ');
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var DEMO_MINTED=[1,2,3];
+  function showImage(){
+    var input=document.querySelector('#tokenIdInput');
+    var n=input?parseInt(input.value,10):NaN;
+    var res=document.querySelector('#agentResult');
+    var old=document.querySelector('#agentNftImg');
+    if(DEMO_MINTED.indexOf(n)===-1){if(old)old.remove();return;}
+    var img=old||document.createElement('img');
+    img.id='agentNftImg';img.alt='THALVORIX #'+n;
+    img.style.cssText='display:block;width:180px;height:180px;object-fit:cover;border:1px solid #8ee63a;border-radius:12px;margin:0 0 14px;';
+    img.onerror=function(){if(img.src.indexOf('.webp')!==-1){img.src='https://thalvorix.xyz/nft/images/'+n+'.png';}else{img.style.display='none';}};
+    img.style.display='block';
+    img.src='https://thalvorix.xyz/nft/images/'+n+'.webp';
+    if(res&&!old)res.insertBefore(img,res.firstChild);
+  }
+  ['#loadAgentBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',showImage);});
+  var input=document.querySelector('#tokenIdInput');
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')showImage();});
 })();
 </script>
