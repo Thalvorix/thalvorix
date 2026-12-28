@@ -929,3 +929,25 @@ selectStrat("Hunter");
   if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
 })();
 </script>
+
+<script>
+(function(){
+  var DEMO_MINTED=[1,2,3];
+  var bal=document.querySelector('#agentBalance');
+  if(bal){bal.textContent='';var row=bal.parentElement;if(row)row.style.display='none';}
+  var checkBtn=document.querySelector('#checkBalanceBtn');
+  if(checkBtn)checkBtn.remove();
+  document.querySelectorAll('.panel').forEach(function(p){var h=p.querySelector('h3');if(h&&h.textContent.indexOf('Thalvorix wallet')!==-1){var hint=p.querySelector('.hint');if(hint)hint.textContent='Load your Thalvorix number above.';}});
+  function apply(){
+    var input=document.querySelector('#tokenIdInput');
+    var n=input?parseInt(input.value,10):NaN;
+    var meta=document.querySelector('#agentMeta');
+    if(meta)meta.textContent=(DEMO_MINTED.indexOf(n)===-1)?'Not minted yet':'';
+    if(bal)bal.textContent='';
+  }
+  var loadBtn=document.querySelector('#loadAgentBtn');
+  if(loadBtn)loadBtn.addEventListener('click',apply);
+  var input=document.querySelector('#tokenIdInput');
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
+})();
+</script>
