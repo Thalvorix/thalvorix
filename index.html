@@ -1159,3 +1159,29 @@ selectStrat("Hunter");
 <script>
 (function(){var img=document.querySelector('img[alt^="Pixel-art"]');if(img){var box=img.closest('section')||img.parentElement;if(box)box.style.display='none';img.style.display='none';}})();
 </script>
+
+<script>
+(function(){
+  var grad='linear-gradient(90deg,#14F195,#9945FF)';
+  var style=document.createElement('style');
+  style.textContent=
+  '#sq-hero a{background:'+grad+'!important;color:#140a33!important}'+ 
+  '#sq-hero a.alt{background:transparent!important;color:#eef3ff!important;border-color:#14F195!important}'+ 
+  '#sq-hero .word{text-shadow:6px 6px 0 #9945FF,-3px -3px 0 #14F195!important}'+ 
+  '#sq-hero .word span{color:#14F195!important}'+ 
+  '#musicToggle{background:'+grad+'!important;color:#140a33!important}'+ 
+  '#squbit-style .btn{background:'+grad+'!important;color:#140a33!important}'+ 
+  '#squbit-style .btn.alt{background:'+grad+'!important}'+ 
+  '#squbit-style h2{text-shadow:4px 4px 0 #9945FF!important}'+ 
+  '#squbit-style .room-art{color:#14F195!important}';
+  document.head.appendChild(style);
+  document.querySelectorAll('#squbit-style .bar').forEach(function(bar){if(bar.style.background.indexOf('255, 79, 216')!==-1||bar.style.background.indexOf('#ff4fd8')!==-1)bar.style.background=grad;});
+  var old=document.querySelector('#codebg');if(old)old.style.display='none';
+  var canvas=document.createElement('canvas');canvas.id='codebg2';canvas.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';document.body.insertBefore(canvas,document.body.firstChild);
+  var ctx=canvas.getContext('2d');var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789#@';var cells=[];
+  function resize(){canvas.width=innerWidth;canvas.height=innerHeight;cells=[];for(var y=0;y<canvas.height;y+=22)for(var x=0;x<canvas.width;x+=18)cells.push({x:x,y:y,c:chars[Math.floor(Math.random()*chars.length)]});draw();}
+  function draw(){ctx.fillStyle='#140a33';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.font='15px "IBM Plex Mono",monospace';cells.forEach(function(cell){var r=Math.random();if(r<0.002){ctx.fillStyle=Math.random()<0.5?'#14F195':'#9945FF';ctx.fillRect(cell.x,cell.y-12,12,12);}else{ctx.fillStyle=r<0.08?'#7d68c9':'#46357f';ctx.fillText(cell.c,cell.x,cell.y);}});}
+  resize();addEventListener('resize',resize);
+  setInterval(function(){for(var i=0;i<160;i++){var cell=cells[Math.floor(Math.random()*cells.length)];if(cell)cell.c=chars[Math.floor(Math.random()*chars.length)];}draw();},140);
+})();
+</script>
