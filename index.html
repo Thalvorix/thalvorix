@@ -1219,3 +1219,33 @@ selectStrat("Hunter");
 <script>
 (function(){var img=document.querySelector('#sq-hero img');if(img){img.src='https://thalvorix.xyz/thalvorix-collection-v7.gif';img.alt='THALVORIX collection';}})();
 </script>
+
+<script>
+(function(){
+  document.querySelectorAll('a,button').forEach(function(el){if(el.textContent.trim()==='Copy prompt for your agent')el.remove();});
+  var note='Mint via Claude, Grok, ChatGPT, Gemini';
+  document.querySelectorAll('textarea').forEach(function(t){
+    if(t.value.indexOf('THALVORIX MCP')===-1)return;
+    var p=document.createElement('p');p.textContent=note;
+    p.style.cssText='background:rgba(20,10,51,.94);border:1px solid #34206e;padding:12px 14px;font-family:"IBM Plex Mono",monospace;font-weight:700;color:#14F195;margin:0 0 12px;';
+    t.parentNode.insertBefore(p,t);
+  });
+  document.querySelectorAll('#squbit-style .row').forEach(function(r){if(r.textContent.indexOf('Claude, ChatGPT')!==-1){var s=r.querySelector('span');if(s)s.textContent='Claude, Grok, ChatGPT, Gemini';}});
+  var style=document.createElement('style');
+  style.textContent=
+  ':root{--bg:#140a33!important;--panel:#1b0f45!important;--panel2:#24135c!important;--line:#34206e!important;--line2:#46357f!important}'+ 
+  'html,body,main,section,footer,header,.wrap{background:transparent!important;background-color:transparent!important}'+ 
+  'body{background:#140a33!important}'+ 
+  '.panel,.card,.spec,.rail,.faq-item,details,textarea,input,select{background:rgba(27,15,69,.96)!important;background-color:rgba(27,15,69,.96)!important;border-color:#34206e!important;color:#eef3ff!important}'+ 
+  '.ticker{background:rgba(20,10,51,.92)!important;border-color:#34206e!important}';
+  document.head.appendChild(style);
+  document.querySelectorAll('section,footer,div').forEach(function(el){
+    var bg=getComputedStyle(el).backgroundColor;
+    if(bg==='rgb(0, 0, 0)'||bg==='rgb(10, 12, 7)'||bg==='rgb(14, 17, 10)')el.style.background='transparent';
+  });
+})();
+</script>
+
+<script>
+(function(){['#sqPrompt','#sqCopy'].forEach(function(sel){var el=document.querySelector(sel);if(el){var prev=el.previousElementSibling;if(prev&&prev.textContent.indexOf('Mint via Claude')!==-1)prev.remove();el.remove();}});})();
+</script>
