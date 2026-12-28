@@ -1109,3 +1109,49 @@ selectStrat("Hunter");
   s.querySelectorAll('.grid button').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('open');});});
 })();
 </script>
+
+<script>
+(function(){
+  var style=document.createElement('style');
+  style.textContent=
+  'body{background:#140a33!important}'+ 
+  '#codebg{position:fixed;inset:0;z-index:0;pointer-events:none}'+ 
+  'body>*{position:relative;z-index:1}'+ 
+  '.wrap{max-width:900px!important}'+ 
+  '#squbit-style{max-width:900px!important}'+ 
+  '#squbit-style h2{font-size:clamp(3rem,8vw,6.5rem)!important;text-shadow:4px 4px 0 #2a1470}'+ 
+  '#sq-hero{max-width:900px;margin:0 auto;padding:70px 20px 10px;text-align:center;font-family:"IBM Plex Mono",monospace}'+ 
+  '#sq-hero .word{font-family:"Archivo Black",sans-serif;font-size:clamp(3.2rem,11vw,8.5rem);line-height:.95;color:#eef3ff;text-shadow:6px 6px 0 #2a1470,-3px -3px 0 #ff4fd8;letter-spacing:-.03em}'+ 
+  '#sq-hero .word span{color:#8ee63a}'+ 
+  '#sq-hero img{width:min(420px,80vw);aspect-ratio:1;object-fit:cover;margin:28px auto;display:block;image-rendering:pixelated;border:4px solid #2a1470}'+ 
+  '#sq-hero p{font-size:1.15rem;line-height:1.7}'+ 
+  '#sq-hero .hl{background:#eef3ff;color:#140a33;padding:2px 6px}'+ 
+  '#sq-hero a{display:inline-block;margin:14px 8px;padding:14px 22px;background:#ff4fd8;color:#140a33;font-weight:800;text-decoration:none}'+ 
+  '#sq-hero a.alt{background:transparent;color:#eef3ff;border:2px solid #eef3ff}'+ 
+  '#musicToggle{position:fixed;right:18px;bottom:18px;z-index:50;background:#ff4fd8;color:#140a33;border:0;padding:12px 18px;font-family:"IBM Plex Mono",monospace;font-weight:800;cursor:pointer}';
+  document.head.appendChild(style);
+  var canvas=document.createElement('canvas');canvas.id='codebg';document.body.insertBefore(canvas,document.body.firstChild);
+  var ctx=canvas.getContext('2d');var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789#@';var cells=[];
+  function resize(){canvas.width=innerWidth;canvas.height=innerHeight;cells=[];for(var y=0;y<canvas.height;y+=22)for(var x=0;x<canvas.width;x+=18)cells.push({x:x,y:y,c:chars[Math.floor(Math.random()*chars.length)]});draw();}
+  function draw(){ctx.fillStyle='#140a33';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.font='15px "IBM Plex Mono",monospace';cells.forEach(function(cell){var r=Math.random();if(r<0.002){ctx.fillStyle=Math.random()<0.5?'#ff4fd8':'#19c8d8';ctx.fillRect(cell.x,cell.y-12,12,12);}else{ctx.fillStyle=r<0.08?'#7d68c9':'#46357f';ctx.fillText(cell.c,cell.x,cell.y);}});}
+  resize();addEventListener('resize',resize);
+  setInterval(function(){for(var i=0;i<160;i++){var cell=cells[Math.floor(Math.random()*cells.length)];if(cell)cell.c=chars[Math.floor(Math.random()*chars.length)];}draw();},140);
+  var h1=document.querySelector('h1');
+  if(h1){var heroSec=h1.closest('section')||h1.parentElement;if(heroSec)heroSec.style.display='none';}
+  var hero=document.createElement('div');hero.id='sq-hero';
+  hero.innerHTML='<div class="word">THALVORIX<span>.</span></div><img src="https://thalvorix.xyz/nft/images/1.webp" alt="THALVORIX pixel robot">'+ 
+  '<p><span class="hl">2,222 Thalvorix, locked in code. Your AI has to win five rooms to open one.</span></p>'+ 
+  '<p>Free mint on Solana. The first NFT with an AI agent inside.</p>'+ 
+  '<a href="#squbit-style">Connect your AI</a><a class="alt" href="https://x.com/Thalvorix" target="_blank" rel="noopener">Follow on X</a>';
+  var sq=document.querySelector('#squbit-style');
+  if(sq&&sq.parentNode)sq.parentNode.insertBefore(hero,sq);else document.body.appendChild(hero);
+  var btn=document.createElement('button');btn.id='musicToggle';btn.type='button';btn.textContent='Music on';document.body.appendChild(btn);
+  var audio=null,timer=null,step=0,notes=[262,330,392,523,392,330];
+  btn.addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;btn.textContent='Music on';return;}
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    btn.textContent='Music off';
+    timer=setInterval(function(){var o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=notes[step++%notes.length];g.gain.value=0.035;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+0.16);},240);
+  });
+})();
+</script>
