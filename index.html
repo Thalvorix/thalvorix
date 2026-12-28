@@ -1291,3 +1291,7 @@ selectStrat("Hunter");
   setInterval(function(){for(var i=0;i<160;i++){var cell=cells[Math.floor(Math.random()*cells.length)];if(cell)cell.c=chars[Math.floor(Math.random()*chars.length)];}draw();},140);
 })();
 </script>
+
+<script>
+(function(){var imgs=['06-gold-king.png','15-samurai.png','08-wizard.png','02-astronaut-orange.png','12-demon-horns.png'];document.querySelectorAll('#squbit-style .room-art').forEach(function(art,i){art.style.backgroundImage='url(https://thalvorix.xyz/'+imgs[i]+')';art.style.backgroundSize='cover';art.style.backgroundPosition='center';art.textContent='';});})();
+</script>
