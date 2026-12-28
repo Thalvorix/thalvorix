@@ -951,3 +951,95 @@ selectStrat("Hunter");
   if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
 })();
 </script>
+
+<script>
+(function(){
+  // NFT collection floor prices. Live source: CoinGecko public NFT API
+  // (https://api.coingecko.com/api/v3/nfts/{id}); static values below are
+  // researched fallback floors in ETH if the API is unavailable/rate-limited.
+  var COLLECTIONS=[
+    {id:'cryptopunks',name:'CryptoPunks',floor:34},
+    {id:'bored-ape-yacht-club',name:'Bored Ape Yacht Club',floor:11.5},
+    {id:'pudgy-penguins',name:'Pudgy Penguins',floor:9},
+    {id:'azuki',name:'Azuki',floor:2.8},
+    {id:'milady-maker',name:'Milady',floor:3.5},
+    {id:'doodles-official',name:'Doodles',floor:1.2},
+    {id:'moonbirds',name:'Moonbirds',floor:0.9},
+    {id:'clonex',name:'Clone X',floor:0.7}
+  ];
+  var track=document.querySelector('.ticker-track');
+  if(!track)return;
+  function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(){
+    var items=COLLECTIONS.map(function(c){
+      var img=c.image?'<img src="'+esc(c.image)+'" alt="" style="width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px;object-fit:cover;">':'';
+      return '<span style="margin:0 22px;">'+img+'<b>'+esc(c.name)+'</b> floor '+Number(c.floor).toFixed(2).replace(/\.00$/,'')+' ETH</span>';
+    }).join('');
+    track.innerHTML=items+items;
+    track.style.animation='tick 90s linear infinite';
+  }
+  render();
+  COLLECTIONS.forEach(function(c){
+    fetch('https://api.coingecko.com/api/v3/nfts/'+c.id)
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        if(d&&d.floor_price&&d.floor_price.native_currency)c.floor=d.floor_price.native_currency;
+        if(d&&d.image&&(d.image.small||d.image.thumb))c.image=d.image.small||d.image.thumb;
+        render();
+      })
+      .catch(function(){});
+  });
+})();
+</script>
+
+<script>
+(function(){
+  // Multi-chain NFT floors. Ethereum values refresh from CoinGecko public NFT API;
+  // Solana / Bitcoin Ordinals / Base / Polygon values are static researched
+  // fallback floors (Magic Eden / Ordinals marketplaces) in native units.
+  var COLLECTIONS=[
+    {id:'cryptopunks',name:'CryptoPunks',chain:'Ethereum',floor:34,unit:'ETH'},
+    {id:'bored-ape-yacht-club',name:'Bored Ape Yacht Club',chain:'Ethereum',floor:11.5,unit:'ETH'},
+    {id:'pudgy-penguins',name:'Pudgy Penguins',chain:'Ethereum',floor:9,unit:'ETH'},
+    {id:'azuki',name:'Azuki',chain:'Ethereum',floor:2.8,unit:'ETH'},
+    {id:'milady-maker',name:'Milady',chain:'Ethereum',floor:3.5,unit:'ETH'},
+    {id:'doodles-official',name:'Doodles',chain:'Ethereum',floor:1.2,unit:'ETH'},
+    {id:'moonbirds',name:'Moonbirds',chain:'Ethereum',floor:0.9,unit:'ETH'},
+    {id:'clonex',name:'Clone X',chain:'Ethereum',floor:0.7,unit:'ETH'},
+    {name:'Mad Lads',chain:'Solana',floor:75,unit:'SOL'},
+    {name:'Solana Monkey Business',chain:'Solana',floor:28,unit:'SOL'},
+    {name:'DeGods',chain:'Solana',floor:8,unit:'SOL'},
+    {name:'NodeMonkes',chain:'Bitcoin Ordinals',floor:0.075,unit:'BTC'},
+    {name:'Quantum Cats',chain:'Bitcoin Ordinals',floor:0.035,unit:'BTC'},
+    {name:'Bitcoin Puppets',chain:'Bitcoin Ordinals',floor:0.018,unit:'BTC'},
+    {name:'Based Punks',chain:'Base',floor:0.05,unit:'ETH'},
+    {name:'Normies',chain:'Base',floor:0.02,unit:'ETH'},
+    {name:'Aavegotchi',chain:'Polygon',floor:120,unit:'GHST'},
+    {name:'PolygonPunks',chain:'Polygon',floor:25,unit:'MATIC'}
+  ];
+  var track=document.querySelector('.ticker-track');
+  if(!track)return;
+  function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fmt(v){return v<0.1?Number(v).toFixed(3):Number(v).toFixed(2).replace(/\.00$/,'');}
+  function render(){
+    var items=COLLECTIONS.map(function(c){
+      var img=c.image?'<img src="'+esc(c.image)+'" alt="" style="width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px;object-fit:cover;">':'';
+      return '<span style="margin:0 22px;">'+img+'<b>'+esc(c.name)+'</b> ('+esc(c.chain)+') floor '+fmt(c.floor)+' '+esc(c.unit)+'</span>';
+    }).join('');
+    track.innerHTML=items+items;
+    track.style.animation='tick 90s linear infinite';
+  }
+  render();
+  COLLECTIONS.forEach(function(c){
+    if(!c.id)return;
+    fetch('https://api.coingecko.com/api/v3/nfts/'+c.id)
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        if(d&&d.floor_price&&d.floor_price.native_currency)c.floor=d.floor_price.native_currency;
+        if(d&&d.image&&(d.image.small||d.image.thumb))c.image=d.image.small||d.image.thumb;
+        render();
+      })
+      .catch(function(){});
+  });
+})();
+</script>
