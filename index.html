@@ -1249,3 +1249,30 @@ selectStrat("Hunter");
 <script>
 (function(){['#sqPrompt','#sqCopy'].forEach(function(sel){var el=document.querySelector(sel);if(el){var prev=el.previousElementSibling;if(prev&&prev.textContent.indexOf('Mint via Claude')!==-1)prev.remove();el.remove();}});})();
 </script>
+
+<script>
+(function(){
+  var prompt='Connect to the THALVORIX MCP server at mcp.thalvorix.xyz\nOpen a mint attempt for my wallet\nPull the challenge pieces from the server\nWork through the five rooms and send back the answer\nOn a win, claim the Thalvorix into my wallet';
+  var headings=document.querySelectorAll('#squbit-style h2');
+  headings.forEach(function(h){
+    if(h.textContent.trim()!=='Connect your AI')return;
+    var note=document.createElement('p');note.textContent='Mint via Claude, Grok, ChatGPT, Gemini';
+    note.style.cssText='background:rgba(20,10,51,.94);border:1px solid #34206e;padding:12px 14px;font-weight:700;color:#14F195;';
+    var ta=document.createElement('textarea');ta.id='sqPrompt';ta.readOnly=true;ta.value=prompt;ta.className='prompt';
+    var btn=document.createElement('button');btn.id='sqCopy';btn.type='button';btn.className='btn';btn.textContent='Copy prompt';
+    btn.addEventListener('click',function(){ta.select();if(navigator.clipboard)navigator.clipboard.writeText(ta.value);btn.textContent='Copied';});
+    var anchor=h.nextElementSibling;
+    if(anchor){anchor.after(note);note.after(ta);ta.after(btn);}
+  });
+  document.querySelectorAll('textarea').forEach(function(t){
+    if(t.id==='sqPrompt')return;
+    if(t.value.indexOf('THALVORIX MCP')===-1)return;
+    var prev=t.previousElementSibling;
+    if(prev&&prev.textContent.indexOf('Mint via Claude')!==-1)prev.remove();
+    var next=t.nextElementSibling;
+    t.remove();
+    if(next&&next.textContent.trim()==='Copy prompt')next.remove();
+    document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Copy prompt'&&b.id!=='sqCopy')b.remove();});
+  });
+})();
+</script>
