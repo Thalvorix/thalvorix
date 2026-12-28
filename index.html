@@ -1185,3 +1185,33 @@ selectStrat("Hunter");
   setInterval(function(){for(var i=0;i<160;i++){var cell=cells[Math.floor(Math.random()*cells.length)];if(cell)cell.c=chars[Math.floor(Math.random()*chars.length)];}draw();},140);
 })();
 </script>
+
+<script>
+(function(){
+  var style=document.createElement('style');
+  style.textContent=
+  'html,body{overflow-x:hidden!important}'+ 
+  '#squbit-style,#sq-hero{box-sizing:border-box;width:100%}'+ 
+  '#squbit-style h2{font-size:clamp(2.1rem,10vw,5.2rem)!important;overflow-wrap:break-word}'+ 
+  '#sq-hero .word{font-size:clamp(2.3rem,12.5vw,8rem)!important;overflow-wrap:break-word}'+ 
+  '#squbit-style>p,#sq-hero>p{background:rgba(20,10,51,.94);padding:14px 16px;border:1px solid #34206e}'+ 
+  '#squbit-style .room>div:first-child,#squbit-style .room>div:last-child{background:rgba(20,10,51,.94);padding:18px;border:1px solid #34206e}'+ 
+  '#squbit-style .room-art{background-size:cover!important;background-position:center!important;min-height:260px;font-size:0!important;border:1px solid #34206e}'+ 
+  '.panel,section .panel{background:rgba(20,10,51,.96)!important}'+ 
+  '#musicToggle{padding:7px 10px!important;font-size:12px!important;right:10px!important;bottom:10px!important;opacity:.92;min-height:0!important}'+ 
+  '#squbit-style .grid button.open img{filter:none!important}'+ 
+  '@media(max-width:760px){#squbit-style{padding:16px 14px}#sq-hero{padding:42px 14px 6px}#squbit-style .room{gap:14px;padding:18px 0}#squbit-style .rarity{grid-template-columns:105px 48px 1fr;gap:8px;font-size:13px}#squbit-style .row b,#squbit-style .row span{padding:11px 13px}}';
+  document.head.appendChild(style);
+  document.querySelectorAll('#squbit-style .room-art').forEach(function(art,i){
+    art.style.backgroundImage='url(https://thalvorix.xyz/nft/images/'+(i+1)+'.webp)';
+    art.textContent='';
+  });
+  document.querySelectorAll('#squbit-style .grid button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var img=btn.querySelector('img');if(!img)return;
+      var open=btn.classList.contains('open');
+      img.style.filter=open?'none':'grayscale(1) contrast(1.4) brightness(.65)';
+    });
+  });
+})();
+</script>
