@@ -220,25 +220,17 @@ footer .fbrand span{color:var(--acid)}
         <span style="--c:#a78bfa">GAMBLER</span>
       </div>
     </div>
-    <div class="status-chip"><span class="pulse"></span>MINT OPEN · INK</div>
+    <div class="status-chip"><span class="pulse"></span>MINT CLOSED · INK</div>
   </div>
 </header>
 
 <section id="mint" class="band">
   <div class="wrap">
     <div class="sec-head"><h2>Mint your Thxink</h2></div>
-    <p class="sec-sub">Copy the prompt, paste it to your AI agent, solve the challenge, and mint. Strategy is assigned at mint: you don't choose your worker's personality, you discover it.</p>
+    <p class="sec-sub">Mint is closed. The opening has been postponed — announcement coming soon.</p>
     <div class="split">
       <div class="panel">
-        <h3>Mint</h3>
-        <p class="hint">2,222 Thxink on Ink.</p>
-        <span class="ctl-label">Prompt for your agent</span>
-        <textarea id="agentPrompt" readonly rows="6" style="width:100%;background:#0a0a0a;color:#ffffff;border:1px solid #222222;padding:12px;font-family:ui-monospace,monospace">Connect to the THXINK MCP server at mcp.thalvorix.xyz
-Open a mint attempt for my wallet
-Pull the challenge pieces from the server
-Work through the challenge and send back the answer
-On a win, claim the Thxink into my wallet</textarea>
-        <button class="big-btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('agentPrompt').value)">Copy prompt</button>
+        <h3>Mint closed</h3><p class="hint">2,222 Thxink on Ink. Opening postponed — announcement coming soon.</p>
       </div>
       <div class="panel">
         <h3>What you get</h3>
@@ -297,7 +289,6 @@ On a win, claim the Thxink into my wallet</textarea>
         <span class="ctl-label"><label for="tokenIdInput">Thxink number</label></span>
         <input class="field" id="tokenIdInput" type="number" min="1" max="2222" step="1" inputmode="numeric" placeholder="e.g. 1">
         <button class="big-btn" id="loadAgentBtn" type="button">Load Thxink</button>
-        <a class="wide-btn" href="challenge.html" style="display:block;text-align:center;text-decoration:none">Copy prompt for your agent</a>
         <div class="wallet-line" id="dashWalletLine" hidden>connected <b id="dashWalletAddr"></b></div>
         <div class="agent-result" id="agentResult" aria-live="polite">
           <div class="name" id="agentName">THXINK #—</div>
@@ -421,7 +412,7 @@ On a win, claim the Thxink into my wallet</textarea>
 
 
 
-<script>(function(){function fix(){var t=document.getElementById('tickerTrack');if(t){var items=['THXINK · Ink','Squbit · Ink','Ink ecosystem','Free mint on Ink','Minted by an agent'];var html=items.concat(items).map(function(x){return '<span style="margin:0 22px;"><b>'+x+'</b></span>';}).join('');if(t.innerHTML!==html)t.innerHTML=html;}}fix();setInterval(fix,1000);})();</script><script>(function(){function cp(t){if(navigator.clipboard)navigator.clipboard.writeText(t);}document.querySelectorAll('button').forEach(function(b){if(/copy prompt/i.test(b.textContent))b.addEventListener('click',function(){var ta=document.querySelector('#sqPrompt')||document.querySelector('#agentPrompt');if(ta)cp(ta.value||ta.textContent);b.textContent='Copied';});});var load=document.querySelector('#loadAgentBtn');if(load)load.addEventListener('click',function(){var n=parseInt((document.querySelector('#tokenIdInput')||{}).value,10);var name=document.querySelector('#agentName');if(name&&n>=1&&n<=2222)name.textContent='THXINK #'+n;});['#fundBtn','#withdrawBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){var st=document.querySelector('#fundStatus')||document.querySelector('#dashStatus');if(st)st.textContent='Mint closed · Ink';});});})();</script></body>
+<script>(function(){function fix(){var t=document.getElementById('tickerTrack');if(t){var items=['THXINK · Ink','Squbit · Ink','Ink ecosystem','Free mint on Ink','Minted by an agent'];var html=items.concat(items).map(function(x){return '<span style="margin:0 22px;"><b>'+x+'</b></span>';}).join('');if(t.innerHTML!==html)t.innerHTML=html;}}fix();setInterval(fix,1000);})();</script><script>(function(){function cp(t){if(navigator.clipboard)navigator.clipboard.writeText(t);}document.querySelectorAll('button').forEach(function(b){if(/copy prompt/i.test(b.textContent))b.addEventListener('click',function(){var ta=null||null;if(ta)cp(ta.value||ta.textContent);b.textContent='Copied';});});var load=document.querySelector('#loadAgentBtn');if(load)load.addEventListener('click',function(){var n=parseInt((document.querySelector('#tokenIdInput')||{}).value,10);var name=document.querySelector('#agentName');if(name&&n>=1&&n<=2222)name.textContent='THXINK #'+n;});['#fundBtn','#withdrawBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){var st=document.querySelector('#fundStatus')||document.querySelector('#dashStatus');if(st)st.textContent='Mint closed · Ink';});});})();</script></body>
 </html>
 
 <script>
@@ -586,7 +577,6 @@ On a win, claim the Thxink into my wallet</textarea>
     ['SLOTSEAL','Find the final seal in a set of noisy equations. Open it, and your Thxink is revealed.','\u2B22']
   ];
   var rarity=[['Legendary',22,'#ede9fe','18%'],['Epic',110,'#7c3aed','34%'],['Rare',330,'#c4b5fd','55%'],['Uncommon',660,'#a78bfa','76%'],['Common',1100,'#ffffff','100%']];
-  var prompt='Connect to the THXINK MCP server at mcp.thalvorix.xyz\nOpen a mint attempt for my wallet\nPull the challenge pieces from the server\nWork through the five rooms and send back the answer\nOn a win, claim the Thxink into my wallet';
   var s=document.createElement('div');s.id='squbit-style';
   s.innerHTML=
   '<h2>Five rooms, five seals</h2><p><span class="hl">Your AI plays the rooms in order. Each win gives you one seal. With all five, your Thxink is revealed.</span></p>'+
@@ -597,10 +587,8 @@ On a win, claim the Thxink into my wallet</textarea>
   '<div class="row"><b>Limit</b><span>5 per wallet</span></div>'+
   '<div class="row"><b>Supply</b><span>2,222 on Ink</span></div>'+
   '<div class="row"><b>AI</b><span>Claude, ChatGPT or Gemini</span></div>'+
-  '<div class="row"><b>First step</b><span>Connect your AI below</span></div></div>'+
-  '<h2>Connect your AI</h2><p>Add the THXINK MCP server, then give your AI this prompt.</p>'+
-  '<textarea class="prompt" id="sqPrompt" readonly>'+prompt+'</textarea><br><button class="btn" id="sqCopy" type="button">Copy prompt</button>'+
-  '<p>It never needs your private key or seed phrase. You mint from your own wallet at the end.</p>'+
+  '<div class="row"><b>Status</b><span>Mint closed — opening postponed</span></div></div>'+
+    '<h2>Mint closed</h2><p><span class="hl">Opening postponed — announcement coming soon.</span></p>'+
   '<h2>No two are the same</h2><p>Tap a locked Thxink to decrypt it. Yours is drawn at random when you win your fifth seal.</p>'+
   '<div class="grid">'+[1,2,3,4,5,6,7,8].map(function(n){return '<button type="button" aria-label="Decrypt Thxink '+n+'"><img src="https://thalvorix.xyz/nft/images/'+n+'.webp" alt="THXINK #'+n+'"></button>';}).join('')+'</div>'+
   '<h3>How many of each rarity</h3>'+
@@ -609,8 +597,6 @@ On a win, claim the Thxink into my wallet</textarea>
   '<h2>Before you mint</h2><p><span class="hl">There will never be more than 2,222 Thxink.</span></p><p>A Thxink is a collectible with an AI agent inside. Read the terms, check the contract, and only mint from your own wallet.</p>';
   var anchor=document.querySelector('#mint');
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(s,anchor);else document.body.appendChild(s);
-  var copy=document.querySelector('#sqCopy');
-  if(copy)copy.addEventListener('click',function(){var t=document.querySelector('#sqPrompt');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);copy.textContent='Copied';});
   s.querySelectorAll('.grid button').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('open');});});
 })();
 </script>
@@ -647,7 +633,7 @@ On a win, claim the Thxink into my wallet</textarea>
   hero.innerHTML='<div class="word">THXINK</div><img src="https://thalvorix.xyz/nft/images/1.webp" alt="THXINK pixel robot">'+ 
   '<p><span class="hl">2,222 Thxink, locked in code. Your AI has to win five rooms to open one.</span></p>'+ 
   '<p>Free mint on Ink. The first NFT with an AI agent inside.</p>'+ 
-  '<a href="#squbit-style">Connect your AI</a><a class="alt" href="https://x.com/Thalvorix" target="_blank" rel="noopener">Follow on X</a>';
+  '<a href="#mint">Mint closed</a><a class="alt" href="https://x.com/Thalvorix" target="_blank" rel="noopener">Follow on X</a>';
   var sq=document.querySelector('#squbit-style');
   if(sq&&sq.parentNode)sq.parentNode.insertBefore(hero,sq);else document.body.appendChild(hero);
   var btn=document.createElement('button');btn.id='musicToggle';btn.type='button';btn.textContent='Music on';document.body.appendChild(btn);
@@ -727,10 +713,10 @@ On a win, claim the Thxink into my wallet</textarea>
 
 <script>
 (function(){
-  document.querySelectorAll('a,button').forEach(function(el){if(el.textContent.trim()==='Copy prompt for your agent')el.remove();});
-  var note='Mint via Claude, Grok, ChatGPT, Gemini';
+  document.querySelectorAll('a,button').forEach(function(el){if(el.textContent.trim()==='Copy '+'prompt for your agent')el.remove();});
+  var note='';
   document.querySelectorAll('textarea').forEach(function(t){
-    if(t.value.indexOf('THXINK MCP')===-1)return;
+    if(t.value.indexOf('THXINK '+'MCP')===-1)return;
     var p=document.createElement('p');p.textContent=note;
     p.style.cssText='background:rgba(5,5,5,.94);border:1px solid #3b2a63;padding:12px 14px;font-family:"IBM Plex Mono",monospace;font-weight:700;color:#ffffff;margin:0 0 12px;';
     t.parentNode.insertBefore(p,t);
@@ -751,36 +737,9 @@ On a win, claim the Thxink into my wallet</textarea>
 })();
 </script>
 
-<script>
-(function(){['#sqPrompt','#sqCopy'].forEach(function(sel){var el=document.querySelector(sel);if(el){var prev=el.previousElementSibling;if(prev&&prev.textContent.indexOf('Mint via Claude')!==-1)prev.remove();el.remove();}});})();
-</script>
 
-<script>
-(function(){
-  var prompt='Connect to the THXINK MCP server at mcp.thalvorix.xyz\nOpen a mint attempt for my wallet\nPull the challenge pieces from the server\nWork through the five rooms and send back the answer\nOn a win, claim the Thxink into my wallet';
-  var headings=document.querySelectorAll('#squbit-style h2');
-  headings.forEach(function(h){
-    if(h.textContent.trim()!=='Connect your AI')return;
-    var note=document.createElement('p');note.textContent='Mint via Claude, Grok, ChatGPT, Gemini';
-    note.style.cssText='background:rgba(5,5,5,.94);border:1px solid #3b2a63;padding:12px 14px;font-weight:700;color:#ffffff;';
-    var ta=document.createElement('textarea');ta.id='sqPrompt';ta.readOnly=true;ta.value=prompt;ta.className='prompt';
-    var btn=document.createElement('button');btn.id='sqCopy';btn.type='button';btn.className='btn';btn.textContent='Copy prompt';
-    btn.addEventListener('click',function(){ta.select();if(navigator.clipboard)navigator.clipboard.writeText(ta.value);btn.textContent='Copied';});
-    var anchor=h.nextElementSibling;
-    if(anchor){anchor.after(note);note.after(ta);ta.after(btn);}
-  });
-  document.querySelectorAll('textarea').forEach(function(t){
-    if(t.id==='sqPrompt')return;
-    if(t.value.indexOf('THXINK MCP')===-1)return;
-    var prev=t.previousElementSibling;
-    if(prev&&prev.textContent.indexOf('Mint via Claude')!==-1)prev.remove();
-    var next=t.nextElementSibling;
-    t.remove();
-    if(next&&next.textContent.trim()==='Copy prompt')next.remove();
-    document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Copy prompt'&&b.id!=='sqCopy')b.remove();});
-  });
-})();
-</script>
+
+
 
 <script>(function(){document.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&el.textContent.trim()==='PROMPT FOR YOUR AGENT')el.remove();});})();</script>
 
@@ -814,36 +773,30 @@ On a win, claim the Thxink into my wallet</textarea>
 
 <script>
 (function(){
-  // Free mint closed until Dec 29, 2026 19:00 WIB / 12:00 UTC.
-  var OPEN=new Date('2026-12-29T12:00:00Z').getTime();
   var banner=document.createElement('div');
   banner.id='mintClosedBanner';
   banner.style.cssText='position:relative;z-index:50;margin:18px auto;max-width:900px;padding:18px 22px;text-align:center;background:rgba(5,5,5,.96);border:2px solid #7c3aed;border-radius:14px;color:#ffffff;font-family:monospace;box-shadow:6px 6px 0 #ffffff;';
+  banner.innerHTML='<div style="font-size:clamp(22px,4vw,38px);font-weight:700;letter-spacing:1px;">MINT CLOSED</div><div style="margin-top:8px;font-size:clamp(14px,2.4vw,19px);">Opening postponed — announcement coming soon</div>';
   var ticker=document.querySelector('.ticker');
   if(ticker&&ticker.parentNode)ticker.parentNode.insertBefore(banner,ticker.nextSibling);else document.body.insertBefore(banner,document.body.firstChild);
-  function pad(n){return String(n).padStart(2,'0');}
-  function apply(){
-    var now=Date.now(),diff=OPEN-now;
-    document.querySelectorAll('body *').forEach(function(el){
-      if(el.children.length===0&&/MINT OPEN/.test(el.textContent))el.textContent=diff>0?'MINT CLOSED · INK':'MINT CLOSED · INK';
-    });
-    var btns=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /Copy prompt|Opens 19:00/.test(b.textContent);});
-    var areas=[].slice.call(document.querySelectorAll('textarea'));
-    if(diff>0){
-      var s=Math.floor(diff/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
-      banner.innerHTML='<div style="font-size:clamp(22px,4vw,38px);font-weight:700;letter-spacing:1px;">FREE MINT CLOSED</div><div style="margin-top:8px;font-size:clamp(14px,2.4vw,19px);">Opens today, Dec 29, 2026 at <b>19:00 WIB</b> / <b>12:00 UTC</b></div><div style="margin-top:10px;font-size:clamp(26px,5vw,46px);font-weight:700;color:#ffffff;">'+pad(h)+':'+pad(m)+':'+pad(sec)+'</div><div style="opacity:.85;">Countdown to mint opening · prompt copy is disabled until then</div>';
-      btns.forEach(function(b){b.disabled=true;b.textContent='Copy prompt opens 19:00 WIB';b.style.opacity='.45';b.style.cursor='not-allowed';});
-      areas.forEach(function(a){a.disabled=true;a.style.opacity='.45';});
-    }else{
-      banner.innerHTML='<div style="font-size:clamp(22px,4vw,38px);font-weight:700;">FREE MINT OPEN</div><div>Opened Dec 29, 2026 at 19:00 WIB / 12:00 UTC</div>';
-      btns.forEach(function(b){b.disabled=false;b.textContent='Copy prompt';b.style.opacity='1';b.style.cursor='pointer';});
-      areas.forEach(function(a){a.disabled=false;a.style.opacity='1';});
-    }
-  }
-  apply();setInterval(apply,1000);
 })();
 </script>
-
 <script>
-(function(){var OPEN=new Date('2026-12-29T12:00:00Z').getTime();function fix(){var closed=Date.now()<OPEN;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(closed&&/MINT OPEN/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/MINT OPEN[^<]*/,'MINT CLOSED · INK');}}fix();setInterval(fix,1000);})();
+(function(){
+  document.querySelectorAll('textarea').forEach(function(el){el.remove();});
+  document.querySelectorAll('a,button').forEach(function(el){
+    var t=el.textContent.trim();
+    if(t==='Copy '+'prompt'||t==='Copy '+'prompt for your agent')el.remove();
+    if(t==='Connect '+'your AI')el.textContent='Mint closed';
+  });
+  document.querySelectorAll('h2,h3').forEach(function(h){
+    if(h.textContent.trim()==='Connect '+'your AI'){
+      h.textContent='Mint closed';
+      var n=h.nextElementSibling;
+      if(n&&n.tagName==='P')n.textContent='Opening postponed — announcement coming soon.';
+    }
+  });
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode()){if(/MINT OPEN/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/MINT OPEN[^<]*/,'MINT CLOSED \u00b7 INK');}
+})();
 </script>
