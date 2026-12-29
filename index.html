@@ -1399,3 +1399,35 @@ selectStrat("Hunter");
   setInterval(function(){if(track.querySelectorAll('img').length<10)render();},3000);
 })();
 </script>
+
+<script>
+(function(){
+  // Free mint closed until Dec 29, 2026 19:00 WIB / 12:00 UTC.
+  var OPEN=new Date('2026-12-29T12:00:00Z').getTime();
+  var banner=document.createElement('div');
+  banner.id='mintClosedBanner';
+  banner.style.cssText='position:relative;z-index:50;margin:18px auto;max-width:900px;padding:18px 22px;text-align:center;background:rgba(20,10,51,.96);border:2px solid #9945FF;border-radius:14px;color:#eef2ff;font-family:monospace;box-shadow:6px 6px 0 #14F195;';
+  var ticker=document.querySelector('.ticker');
+  if(ticker&&ticker.parentNode)ticker.parentNode.insertBefore(banner,ticker.nextSibling);else document.body.insertBefore(banner,document.body.firstChild);
+  function pad(n){return String(n).padStart(2,'0');}
+  function apply(){
+    var now=Date.now(),diff=OPEN-now;
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el.children.length===0&&/MINT OPEN/.test(el.textContent))el.textContent=diff>0?'MINT CLOSED · OPENS 19:00 WIB':'MINT OPEN · SOLANA MAINNET';
+    });
+    var btns=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /Copy prompt|Opens 19:00/.test(b.textContent);});
+    var areas=[].slice.call(document.querySelectorAll('textarea'));
+    if(diff>0){
+      var s=Math.floor(diff/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+      banner.innerHTML='<div style="font-size:clamp(22px,4vw,38px);font-weight:700;letter-spacing:1px;">FREE MINT CLOSED</div><div style="margin-top:8px;font-size:clamp(14px,2.4vw,19px);">Opens today, Dec 29, 2026 at <b>19:00 WIB</b> / <b>12:00 UTC</b></div><div style="margin-top:10px;font-size:clamp(26px,5vw,46px);font-weight:700;color:#14F195;">'+pad(h)+':'+pad(m)+':'+pad(sec)+'</div><div style="opacity:.85;">Countdown to mint opening · prompt copy is disabled until then</div>';
+      btns.forEach(function(b){b.disabled=true;b.textContent='Copy prompt opens 19:00 WIB';b.style.opacity='.45';b.style.cursor='not-allowed';});
+      areas.forEach(function(a){a.disabled=true;a.style.opacity='.45';});
+    }else{
+      banner.innerHTML='<div style="font-size:clamp(22px,4vw,38px);font-weight:700;">FREE MINT OPEN</div><div>Opened Dec 29, 2026 at 19:00 WIB / 12:00 UTC</div>';
+      btns.forEach(function(b){b.disabled=false;b.textContent='Copy prompt';b.style.opacity='1';b.style.cursor='pointer';});
+      areas.forEach(function(a){a.disabled=false;a.style.opacity='1';});
+    }
+  }
+  apply();setInterval(apply,1000);
+})();
+</script>
