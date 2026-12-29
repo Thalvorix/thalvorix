@@ -1300,3 +1300,35 @@ selectStrat("Hunter");
 
 <style>#musicToggle{display:none!important}</style>
 <script>(function(){var b=document.querySelector('#musicToggle');if(b)b.remove();})();</script>
+
+<script>
+(function(){
+  // Solana NFT floors only. Live: Magic Eden public stats API; static fallback floors in SOL.
+  var COLLECTIONS=[
+    {symbol:'mad_lads',name:'Mad Lads',floor:75},
+    {symbol:'solana_monkey_business',name:'Solana Monkey Business',floor:28},
+    {symbol:'degods',name:'DeGods',floor:8},
+    {symbol:'tensorians',name:'Tensorians',floor:18},
+    {symbol:'claynosaurz',name:'Claynosaurz',floor:12},
+    {symbol:'okay_bears',name:'Okay Bears',floor:6},
+    {symbol:'aurory',name:'Aurory',floor:3},
+    {symbol:'famous_fox_federation',name:'Famous Fox Federation',floor:4},
+    {symbol:'blocksmith_labs',name:'Blocksmith Labs',floor:2},
+    {symbol:'y00ts',name:'y00ts',floor:5}
+  ];
+  var track=document.querySelector('.ticker-track');if(!track)return;
+  function render(){
+    var items=COLLECTIONS.map(function(c){return '<span style="margin:0 22px;"><b>'+c.name+'</b> (Solana) floor '+Number(c.floor).toFixed(2).replace(/\.00$/,'')+' SOL</span>';}).join('');
+    track.innerHTML=items+items;
+    track.style.animation='tick 90s linear infinite';
+  }
+  render();
+  setInterval(function(){if(/Ethereum|Bitcoin|Base|Polygon|USDC|BONK|JUP/.test(track.textContent))render();},5000);
+  COLLECTIONS.forEach(function(c){
+    fetch('https://api-mainnet.magiceden.dev/v2/collections/'+c.symbol+'/stats')
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){if(d&&d.floorPrice)c.floor=d.floorPrice/1000000000;render();})
+      .catch(function(){});
+  });
+})();
+</script>
