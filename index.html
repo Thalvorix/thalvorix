@@ -870,3 +870,52 @@ footer .fbrand span{color:var(--acid)}
   });
 })();
 </script>
+<script>
+(function(){
+  var style=document.createElement('style');
+  style.textContent=
+    '#squbit-style .room-art{width:min(420px,100%)!important;aspect-ratio:1/1!important;height:min(420px,42vw)!important;justify-self:center!important;align-self:center!important;min-height:0!important;padding:0!important;margin:0!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important;border:1px solid #3b2a63!important;box-sizing:border-box!important}'+
+  '#sq-hero img{aspect-ratio:1/1!important;object-fit:cover!important;padding:0!important}'+
+  '#squbit-style .grid button{aspect-ratio:1/1!important;padding:0!important;margin:0!important;overflow:hidden!important}'+
+  '#squbit-style .grid img{width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;display:block!important}'+
+  '.hero-art{aspect-ratio:1/1!important;padding:0!important;overflow:hidden!important}'+
+  '.hero-art img,#agentNftImg{aspect-ratio:1/1!important;object-fit:cover!important;padding:0!important}';
+  document.head.appendChild(style);
+  document.querySelectorAll('#squbit-style .room-art').forEach(function(art){
+    art.style.setProperty('background-size','100% 100%','important');
+    art.style.setProperty('padding','0','important');
+    art.style.setProperty('margin','0','important');
+    var wrap=art.parentElement;
+    if(wrap&&wrap.classList.contains('room')===false){wrap.style.setProperty('padding','0','important');}
+  });
+})();
+</script>
+<script>
+(function(){
+  var old=document.querySelector('#sq-hero img');
+  if(!old)return;
+  var frames=[1,2,3,4].map(function(n){return 'https://thalvorix.xyz/nft/images/'+n+'.webp';});
+  frames.forEach(function(src){var p=new Image();p.src=src;if(p.decode)p.decode().catch(function(){});});
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:relative;width:min(420px,80vw);aspect-ratio:1/1;margin:28px auto;border:4px solid #2e1065;overflow:hidden;background:#050505;';
+  function layer(src,z){
+    var im=document.createElement('img');
+    im.src=src;im.alt='THXINK pixel robot';
+    im.style.cssText='position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block;margin:0;padding:0;border:0;image-rendering:pixelated;transition:opacity .45s ease;opacity:'+(z?'1':'0')+';z-index:'+z+';';
+    wrap.appendChild(im);return im;
+  }
+  var front=layer(frames[0],2),back=layer(frames[1],1),i=0,busy=false;
+  old.parentNode.replaceChild(wrap,old);
+  setInterval(function(){
+    if(busy)return;busy=true;
+    var next=(i+1)%frames.length;
+    back.src=frames[next];
+    var swap=function(){
+      back.style.zIndex='2';front.style.zIndex='1';
+      back.style.opacity='1';front.style.opacity='0';
+      var t=front;front=back;back=t;i=next;busy=false;
+    };
+    if(back.decode)back.decode().then(swap).catch(swap);else swap();
+  },1900);
+})();
+</script>
