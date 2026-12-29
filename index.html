@@ -516,14 +516,14 @@ if(heroImg&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
 }
 </script>
 
-<style>body>*{position:relative;z-index:1}#codebg-blue{position:fixed;inset:0;z-index:0;pointer-events:none}</style>
+<style>body>*{position:relative;z-index:1}#codebg-blue{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.28}</style>
 <script>
 (function(){
   ['#codebg','#codebg2'].forEach(function(sel){var el=document.querySelector(sel);if(el)el.style.display='none';});
-  var canvas=document.createElement('canvas');canvas.id='codebg-blue';canvas.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';document.body.insertBefore(canvas,document.body.firstChild);
+  var canvas=document.createElement('canvas');canvas.id='codebg-blue';canvas.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.28';document.body.insertBefore(canvas,document.body.firstChild);
   var ctx=canvas.getContext('2d');
   var chars='0123456789#@$%&*+=<>/?!~^';
-  var colors=['#2e1065','#2e1065','#4c1d95','#4c1d95','#7c3aed','#8b5cf6','#c4b5fd','#ffffff'];
+  var colors=['#2e1065','#2e1065','#3b1478','#3b1478','#4c1d95','#4c1d95','#5b21b6','#6d28d9'];
   var cell=22,cells=[],cols=0,rows=0;
   function pick(list){return list[Math.floor(Math.random()*list.length)];}
   function build(){
