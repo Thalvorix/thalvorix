@@ -412,31 +412,7 @@ footer .fbrand span{color:var(--acid)}
 
 
 
-<script>(function(){function fix(){var t=document.getElementById('tickerTrack');if(t){var items=['THXINK · Ink','Squbit · Ink','Ink ecosystem','Free mint on Ink','Minted by an agent'];var html=items.concat(items).map(function(x){return '<span style="margin:0 22px;"><b>'+x+'</b></span>';}).join('');if(t.innerHTML!==html)t.innerHTML=html;}}fix();setInterval(fix,1000);})();</script><script>(function(){function cp(t){if(navigator.clipboard)navigator.clipboard.writeText(t);}document.querySelectorAll('button').forEach(function(b){if(/copy prompt/i.test(b.textContent))b.addEventListener('click',function(){var ta=null||null;if(ta)cp(ta.value||ta.textContent);b.textContent='Copied';});});var load=document.querySelector('#loadAgentBtn');if(load)load.addEventListener('click',function(){var n=parseInt((document.querySelector('#tokenIdInput')||{}).value,10);var name=document.querySelector('#agentName');if(name&&n>=1&&n<=2222)name.textContent='THXINK #'+n;});['#fundBtn','#withdrawBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){var st=document.querySelector('#fundStatus')||document.querySelector('#dashStatus');if(st)st.textContent='Mint closed · Ink';});});})();</script><script>
-(function(){
-  var word=document.querySelector('#sq-hero .word');
-  if(word)word.innerHTML='<span class="thx">THX</span><span class="ink">INK</span>';
-  var bg=document.querySelector('#codebg-blue');
-  if(bg){bg.style.zIndex='0';bg.style.opacity='0.35';}
-  var style=document.createElement('style');
-  style.textContent='#sq-hero .word span.thx{color:#ffffff!important}#sq-hero .word span.ink{color:#8b5cf6!important}'+'#sq-hero img{aspect-ratio:1/1!important;object-fit:contain!important;transition:opacity .6s ease}'+
-  '#squbit-style .room-art{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}'+
-  '#squbit-style .grid img{aspect-ratio:1/1!important;object-fit:contain!important}'+
-  '.hero-art img{object-fit:contain!important}';
-  document.head.appendChild(style);
-  var img=document.querySelector('#sq-hero img');
-  if(img){
-    var frames=[1,2,3,4],i=0;
-    img.style.transition='opacity .4s ease';
-    img.src='https://thalvorix.xyz/nft/images/1.webp';
-    setInterval(function(){
-      img.style.opacity='0';
-      setTimeout(function(){i=(i+1)%frames.length;img.src='https://thalvorix.xyz/nft/images/'+frames[i]+'.webp';img.style.opacity='1';},400);
-    },1900);
-  }
-})();
-</script>
-</body>
+<script>(function(){function fix(){var t=document.getElementById('tickerTrack');if(t){var items=['THXINK · Ink','Squbit · Ink','Ink ecosystem','Free mint on Ink','Minted by an agent'];var html=items.concat(items).map(function(x){return '<span style="margin:0 22px;"><b>'+x+'</b></span>';}).join('');if(t.innerHTML!==html)t.innerHTML=html;}}fix();setInterval(fix,1000);})();</script><script>(function(){function cp(t){if(navigator.clipboard)navigator.clipboard.writeText(t);}document.querySelectorAll('button').forEach(function(b){if(/copy prompt/i.test(b.textContent))b.addEventListener('click',function(){var ta=null||null;if(ta)cp(ta.value||ta.textContent);b.textContent='Copied';});});var load=document.querySelector('#loadAgentBtn');if(load)load.addEventListener('click',function(){var n=parseInt((document.querySelector('#tokenIdInput')||{}).value,10);var name=document.querySelector('#agentName');if(name&&n>=1&&n<=2222)name.textContent='THXINK #'+n;});['#fundBtn','#withdrawBtn','#checkBalanceBtn'].forEach(function(sel){var b=document.querySelector(sel);if(b)b.addEventListener('click',function(){var st=document.querySelector('#fundStatus')||document.querySelector('#dashStatus');if(st)st.textContent='Mint closed · Ink';});});})();</script></body>
 </html>
 
 <script>
@@ -841,5 +817,29 @@ footer .fbrand span{color:var(--acid)}
   });
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
   while(n=w.nextNode()){if(/MINT OPEN/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/MINT OPEN[^<]*/,'MINT CLOSED \u00b7 INK');}
+})();
+</script>
+<script>
+(function(){
+  var word=document.querySelector('#sq-hero .word');
+  if(word)word.innerHTML='<span class="thx">THX</span><span class="ink">INK</span>';
+  var bg=document.querySelector('#codebg-blue');
+  if(bg){bg.style.zIndex='0';bg.style.opacity='0.35';}
+  var style=document.createElement('style');
+  style.textContent='#sq-hero .word span.thx{color:#ffffff!important}#sq-hero .word span.ink{color:#8b5cf6!important}'+'#sq-hero img{aspect-ratio:1/1!important;object-fit:contain!important;transition:opacity .6s ease}'+
+  '#squbit-style .room-art{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}'+
+  '#squbit-style .grid img{aspect-ratio:1/1!important;object-fit:contain!important}'+
+  '.hero-art img{object-fit:contain!important}';
+  document.head.appendChild(style);
+  var img=document.querySelector('#sq-hero img');
+  if(img){
+    var frames=[1,2,3,4],i=0;
+    img.style.transition='opacity .4s ease';
+    img.src='https://thalvorix.xyz/nft/images/1.webp';
+    setInterval(function(){
+      img.style.opacity='0';
+      setTimeout(function(){i=(i+1)%frames.length;img.src='https://thalvorix.xyz/nft/images/'+frames[i]+'.webp';img.style.opacity='1';},400);
+    },1900);
+  }
 })();
 </script>
