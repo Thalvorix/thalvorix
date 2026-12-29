@@ -1,124 +1,165 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THALVORIX — Claim your mint</title>
+<title>THALVORIX — Claim your mint on Ink</title>
 <style>
-  body{background:#0a0f05;color:#e8f5d0;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0;padding:32px 16px}
-  main{max-width:760px;margin:0 auto}
-  h1{color:#b6f09c;letter-spacing:2px;font-size:26px}
-  .card{border:1px solid #3a4d1f;border-radius:14px;padding:20px;margin:18px 0;background:#101806}
-  button{background:#a6e22e;color:#0a0f05;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;margin:6px 8px 6px 0}
-  button.ghost{background:transparent;color:#e8f5d0;border:1px solid #5a7038}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  input{width:100%;box-sizing:border-box;background:#0a0f05;color:#e8f5d0;border:1px solid #5a7038;border-radius:10px;padding:12px;font:inherit;margin:8px 0}
-  .mono{word-break:break-all}
-  img{width:180px;height:180px;image-rendering:pixelated;border-radius:12px;border:1px solid #3a4d1f}
-  #log{white-space:pre-wrap;font-size:13px;line-height:1.5}
-  .ok{color:#a6e22e}.err{color:#ff8a80}
-  a{color:#a6e22e}
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b0e14; color: #e6e9f0;
+         margin: 0; padding: 24px; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .04em; }
+  .sub { color: #9aa4b2; margin: 0 0 24px; line-height: 1.6; }
+  label { display: block; font-size: 13px; color: #9aa4b2; margin: 16px 0 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px;
+          border: 1px solid #2a3140; background: #12161f; color: #e6e9f0;
+          font-family: ui-monospace, monospace; font-size: 13px; }
+  button { margin-top: 20px; width: 100%; padding: 14px; border: 0; border-radius: 10px;
+           background: #7c5cff; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #2a3140; color: #9aa4b2; cursor: not-allowed; }
+  .box { margin-top: 20px; padding: 16px; border: 1px solid #2a3140; border-radius: 10px;
+         background: #12161f; font-size: 14px; line-height: 1.6; word-break: break-all; }
+  .ok { color: #4ade80; } .err { color: #f87171; } .dim { color: #9aa4b2; }
+  code { font-family: ui-monospace, monospace; font-size: 12px; }
+  a { color: #a78bfa; }
 </style>
 </head>
 <body>
 <main>
-  <h1>THALVORIX / CLAIM MINT</h1>
-  <p>You won the AI challenge. Connect the <b>same wallet</b> you won with, then sign once.
-  The NFT is free; you only pay Solana rent + protocol fee, about <b>0.0021742 SOL</b>.
-  This page never asks for your seed phrase or private key.</p>
+  <h1>THALVORIX</h1>
+  <p class="sub">You won the challenge. Claim your free mint on Ink (chainId 57073):
+     connect the same wallet you used for the attempt, get your signed voucher,
+     and send the mint transaction. You pay only the Ink network gas.</p>
 
-  <div class="card">
-    <p><img src="https://thalvorix.xyz/nft/images/1.webp" alt="Thalvorix NFT"></p>
-    <p>Token: <b id="tokenName">Thalvorix #1</b><br>
-    Collection: <span class="mono">B2UBYLU6HsdxJaXhhyKqGLpBxZs7BMcNtWjTHwY9VFDa</span><br>
-    Cost to sign: <b>0.0021742 SOL</b> (rent + Metaplex protocol fee + network fee)</p>
-  </div>
+  <button id="connect">1. Connect wallet</button>
+  <div class="box" id="walletBox" hidden></div>
 
-  <div class="card">
-    <label>Attempt ID (from your win)</label>
-    <input id="attemptId" placeholder="paste attemptId" autocomplete="off">
-    <div>
-      <button id="connectPhantom">Connect Phantom</button>
-      <button id="connectSolflare" class="ghost">Connect Solflare</button>
-    </div>
-    <p>Wallet: <span class="mono" id="wallet">not connected</span></p>
-    <button id="claim" disabled>Claim + Sign + Mint</button>
-    <p class="small">One click does everything: fresh mint transaction from the MCP server,
-    your wallet signs it, then it is submitted. The transaction blockhash lasts about
-    1–2 minutes; if it expires, just click again — your entitlement does not expire
-    and the token id stays the same.</p>
-  </div>
+  <label for="attemptId">Attempt ID (from your winning submit)</label>
+  <input id="attemptId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+  <label for="mcpUrl">MCP server URL</label>
+  <input id="mcpUrl" value="https://mcp.thalvorix.xyz" autocomplete="off" spellcheck="false">
 
-  <div class="card"><div id="log"></div></div>
+  <button id="claim" disabled>2. Get voucher and mint</button>
+  <div class="box" id="resultBox" hidden></div>
 </main>
-<script>
-const MCP = "https://mcp.thalvorix.xyz/";
-let provider = null, wallet = null;
-const $ = id => document.getElementById(id);
-function log(msg, cls){ const el=$("log"); el.innerHTML += (cls?`<span class="${cls}">`:"")+msg+(cls?"</span>":"")+"\n"; }
-if (location.hash.length > 1) $("attemptId").value = decodeURIComponent(location.hash.slice(1));
 
-async function loadWeb3(){
-  for (const u of ["https://esm.sh/@solana/web3.js@1.98.0","https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/+esm"]){
-    try { const m = await import(u); if (m && m.Transaction) return m; } catch(e){}
+<script>
+const INK = {
+  chainId: "0xdef1", // 57073
+  chainName: "Ink",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: ["https://rpc-gel.inkonchain.com"],
+  blockExplorerUrls: ["https://explorer.inkonchain.com"],
+};
+// mintWithVoucher((address,uint256,uint256,uint256),bytes) selector,
+// computed from the contract ABI (verified in the local test suite).
+const MINT_SELECTOR = "0x11c0bcc9";
+const $ = (id) => document.getElementById(id);
+let account = null;
+
+const show = (id, html) => { const el = $(id); el.hidden = false; el.innerHTML = html; };
+const uintWord = (v) => BigInt(v).toString(16).padStart(64, "0");
+const addressWord = (a) => "000000000000000000000000" + a.slice(2).toLowerCase();
+
+async function ensureInk() {
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: INK.chainId }] });
+  } catch (e) {
+    if (e.code === 4902) {
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [INK] });
+    } else { throw e; }
   }
-  throw new Error("Could not load @solana/web3.js. Check connection and reload.");
 }
-async function mcp(tool, args){
-  const r = await fetch(MCP, {method:"POST", headers:{"content-type":"application/json"},
-    body: JSON.stringify({jsonrpc:"2.0", id:1, method:"tools/call", params:{name:tool, arguments:args}})});
-  const j = await r.json();
-  return j.result ?? j;
+
+async function mcpCall(tool, args) {
+  const base = $("mcpUrl").value.trim().replace(/\/$/, "");
+  const res = await fetch(base, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, params: { name: tool, arguments: args } }),
+  });
+  const body = await res.json();
+  return body.result || body;
 }
-async function connect(kind){
-  try{
-    provider = kind === "phantom"
-      ? ((window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null))
-      : window.solflare;
-    if (!provider) throw new Error(kind + " wallet not found in this browser.");
-    const resp = await provider.connect();
-    wallet = (resp && resp.publicKey ? resp.publicKey : provider.publicKey).toString();
-    $("wallet").textContent = wallet;
+
+// ABI-encode mintWithVoucher(voucher, signature).
+function encodeMint(voucher, signature) {
+  const sig = signature.slice(2);
+  const sigBytes = sig.length / 2;
+  const paddedSig = sig.padEnd(Math.ceil(sigBytes / 32) * 64, "0");
+  return MINT_SELECTOR +
+    addressWord(voucher.wallet) +
+    uintWord(voucher.tokenId) +
+    uintWord(voucher.nonce) +
+    uintWord(voucher.expiry) +
+    uintWord(160) + // offset of bytes argument (5 words of head)
+    uintWord(sigBytes) +
+    paddedSig;
+}
+
+$("connect").onclick = async () => {
+  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found. Install MetaMask (or another EVM wallet) and reload.</span>'); return; }
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    await ensureInk();
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink. Switch to Ink (57073) and try again.");
+    show("walletBox", 'Connected: <code>' + account + '</code><br>Network: Ink (57073)');
     $("claim").disabled = false;
-    log("Connected: " + wallet, "ok");
-  }catch(e){ log("Connect failed: " + (e.message||e), "err"); }
-}
-$("connectPhantom").onclick = () => connect("phantom");
-$("connectSolflare").onclick = () => connect("solflare");
+  } catch (e) {
+    show("walletBox", '<span class="err">' + (e.message || e) + '</span>');
+  }
+};
 
 $("claim").onclick = async () => {
   const attemptId = $("attemptId").value.trim();
-  if (!attemptId) { log("Paste your attemptId first.", "err"); return; }
-  if (!wallet) { log("Connect your wallet first.", "err"); return; }
+  if (!attemptId) { show("resultBox", '<span class="err">Enter your attempt ID first.</span>'); return; }
   $("claim").disabled = true;
-  try{
-    log("Requesting fresh mint transaction from MCP server...");
-    const claim = await mcp("claim_mint", {attemptId, wallet});
-    if (claim.error) throw new Error(claim.error + (claim.message ? ": " + claim.message : ""));
-    $("tokenName").textContent = claim.name;
-    log("Minting " + claim.name + " to " + wallet + " — approve in your wallet (about 0.0021742 SOL).");
-    const W = await loadWeb3();
-    const bytes = Uint8Array.from(atob(claim.transaction), c => c.charCodeAt(0));
-    const tx = W.Transaction.from(bytes);
-    const signed = await provider.signTransaction(tx);
-    const signedB64 = btoa(String.fromCharCode(...signed.serialize()));
-    log("Signed. Submitting...");
-    const res = await mcp("submit_mint", {attemptId, wallet, signedTransaction: signedB64});
-    if (res.minted) {
-      log("MINTED " + res.name + " 🎉", "ok");
-      log("Asset: " + res.asset, "ok");
-      log("Transaction: " + res.signature, "ok");
-      if (res.explorer) log(res.explorer, "ok");
-    } else if (res.pending) {
-      log("Submitted, confirmation pending. Check mint_status in a minute.", "ok");
-      log(JSON.stringify(res));
-    } else {
-      throw new Error(JSON.stringify(res));
+  try {
+    await ensureInk();
+    show("resultBox", "Asking the MCP server for your mint voucher...");
+    const claim = await mcpCall("claim_mint", { attemptId, wallet: account });
+    if (claim.error) {
+      throw new Error(claim.message || claim.error);
     }
-  }catch(e){
-    log("Failed: " + (e.message||e), "err");
-    log("Your entitlement is still safe. Click Claim again for a fresh transaction.");
-  } finally { $("claim").disabled = false; }
+    if (claim.voucher.wallet.toLowerCase() !== account.toLowerCase()) {
+      throw new Error("Voucher is bound to a different wallet (" + claim.voucher.wallet + "). Connect that wallet.");
+    }
+    show("resultBox",
+      "Voucher received for <b>Thalvorix #" + claim.voucher.tokenId + "</b>.<br>" +
+      "Confirm the mint transaction in your wallet (free mint, gas only)...");
+    const data = encodeMint(claim.voucher, claim.signature);
+    const txHash = await window.ethereum.request({
+      method: "eth_sendTransaction",
+      params: [{ from: account, to: claim.contractAddress, data }],
+    });
+    show("resultBox",
+      "Mint transaction sent: <code>" + txHash + "</code><br>Waiting for confirmation on Ink...");
+    let receipt = null;
+    for (let i = 0; i < 120 && !receipt; i++) {
+      receipt = await window.ethereum.request({ method: "eth_getTransactionReceipt", params: [txHash] });
+      if (!receipt) await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (!receipt) throw new Error("No receipt after 4 minutes. Check the transaction on the Ink explorer, then use mint_status.");
+    if (receipt.status !== "0x1") {
+      throw new Error("Mint transaction failed on-chain. Your entitlement is still valid; press the button again for a fresh voucher.");
+    }
+    // Tell the MCP server so the entitlement is marked minted.
+    let recorded = "";
+    try {
+      const sub = await mcpCall("submit_mint", { attemptId, wallet: account, txHash });
+      recorded = sub.minted ? " Recorded by the MCP server." : "";
+    } catch { /* on-chain mint already succeeded; mint_status reconciles */ }
+    show("resultBox",
+      '<span class="ok"><b>Minted: Thalvorix #' + claim.voucher.tokenId + '</b></span><br>' +
+      "Owner: <code>" + account + "</code><br>" +
+      'Transaction: <a href="https://explorer.inkonchain.com/tx/' + txHash + '">explorer.inkonchain.com/tx/' + txHash + "</a><br>" +
+      '<span class="dim">Metadata: https://thalvorix.xyz/nft/metadata/' + claim.voucher.tokenId + ".json" + recorded + "</span>");
+  } catch (e) {
+    show("resultBox", '<span class="err">' + (e.message || e) + "</span>");
+    $("claim").disabled = false;
+  }
 };
 </script>
 </body>

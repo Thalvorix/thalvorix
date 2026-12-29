@@ -3,635 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THALVORIX — Server-Mint Collection Setup</title>
-<meta name="robots" content="noindex, nofollow">
+<title>THALVORIX — Deploy on Ink</title>
 <style>
-  :root{
-    --bg:#0a0f04; --panel:#111a07; --panel2:#16220b; --line:#2c4214;
-    --lime:#a3e635; --lime2:#d9f99d; --text:#ecfccb; --muted:#a3b18a;
-    --bad:#f87171; --warn:#fbbf24; --ok:#a3e635;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1d2f0a 0%,var(--bg) 60%);
-       color:var(--text);font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-       line-height:1.5;padding:24px 16px 64px}
-  main{max-width:880px;margin:0 auto}
-  h1{font-size:30px;letter-spacing:.14em;margin:8px 0 2px;color:var(--lime2)}
-  h1 .thin{color:var(--lime);font-weight:300}
-  .sub{color:var(--muted);margin:0 0 20px;font-size:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-        padding:18px 20px;margin:14px 0}
-  .card h2{font-size:16px;margin:0 0 6px;letter-spacing:.04em}
-  .card p{margin:6px 0;color:var(--muted);font-size:14px}
-  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
-           border-radius:50%;background:var(--lime);color:#0a0f04;font-weight:700;font-size:13px;margin-right:8px}
-  .pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);
-        font-size:12px;color:var(--muted);margin-left:8px;vertical-align:2px}
-  .pill.ok{color:#0a0f04;background:var(--ok);border-color:var(--ok);font-weight:700}
-  .pill.bad{color:var(--bad);border-color:var(--bad)}
-  .pill.warn{color:var(--warn);border-color:var(--warn)}
-  button{background:var(--lime);color:#0a0f04;border:0;border-radius:10px;padding:10px 18px;
-         font-weight:700;font-size:14px;cursor:pointer;margin:6px 8px 6px 0}
-  button.secondary{background:transparent;color:var(--lime2);border:1px solid var(--lime)}
-  button:disabled{background:#26351a;color:#7d8f66;cursor:not-allowed;border-color:#26351a}
-  button.secondary:disabled{background:transparent;color:#5c6d4a;border-color:#33451f}
-  input[type=text]{background:#0d1505;border:1px solid var(--line);color:var(--text);
-        border-radius:8px;padding:9px 12px;font-size:14px;width:100%;margin:6px 0}
-  input[type=text]::placeholder{color:#64754e}
-  label{font-size:14px;color:var(--muted)}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
-  .kv{display:grid;grid-template-columns:210px 1fr;gap:4px 14px;font-size:14px;margin:10px 0}
-  .kv dt{color:var(--muted)} .kv dd{margin:0}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
-  td,th{padding:6px 4px;border-bottom:1px solid #1e2e0e;text-align:left}
-  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-  .total td{font-weight:700;color:var(--lime2);border-top:2px solid var(--line)}
-  .alert{border:1px solid var(--warn);color:#fde68a;background:#221a04;border-radius:10px;
-         padding:12px 14px;font-size:14px;margin:12px 0;display:none}
-  .alert.bad{border-color:var(--bad);color:#fecaca;background:#220606}
-  .alert.show{display:block}
-  #log{background:#070b02;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
-       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;
-       word-break:break-all;max-height:340px;overflow:auto;color:#cde6a5}
-  #log .err{color:var(--bad)} #log .ok{color:var(--lime)}
-  a{color:var(--lime2)}
-  .row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-  .small{font-size:12.5px;color:var(--muted)}
-  .radio{display:inline-flex;gap:6px;align-items:center;margin-right:18px;cursor:pointer}
-  .result{display:none;border:2px solid var(--lime);background:var(--panel2);border-radius:14px;
-          padding:18px 20px;margin:14px 0}
-  .result.show{display:block}
-  .result .big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:700;
-               color:var(--lime2);word-break:break-all;margin:8px 0}
-  @media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b0e14; color: #e6e9f0;
+         margin: 0; padding: 24px; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .04em; }
+  .sub { color: #9aa4b2; margin: 0 0 24px; }
+  label { display: block; font-size: 13px; color: #9aa4b2; margin: 16px 0 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px;
+          border: 1px solid #2a3140; background: #12161f; color: #e6e9f0;
+          font-family: ui-monospace, monospace; font-size: 13px; }
+  button { margin-top: 20px; width: 100%; padding: 14px; border: 0; border-radius: 10px;
+           background: #7c5cff; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  button:disabled { background: #2a3140; color: #9aa4b2; cursor: not-allowed; }
+  .box { margin-top: 20px; padding: 16px; border: 1px solid #2a3140; border-radius: 10px;
+         background: #12161f; font-size: 14px; line-height: 1.6; word-break: break-all; }
+  .ok { color: #4ade80; } .err { color: #f87171; } .dim { color: #9aa4b2; }
+  code { font-family: ui-monospace, monospace; font-size: 12px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>THALVORIX <span class="thin">/ SERVER-MINT SETUP</span></h1>
-  <p class="sub">Cheap server-mint path (like AIRC): <b>no custom program to deploy</b>.
-     This page creates one Metaplex Core collection. Your wallet stays the root
-     update authority; the MCP server gets a revocable mint delegate and mints
-     assets for winners without you being online.
-     Supply 2,222 &middot; Symbol THALVORIX &middot; Royalty 2.5% (250bps) &middot;
-     Token metadata <span class="mono">https://thalvorix.xyz/nft/metadata/&lt;id&gt;.json</span> &middot;
-     Collection metadata <span class="mono">https://thalvorix.xyz/nft/collection.json</span>.
-     This page never asks for your seed phrase or private key.</p>
+  <h1>THALVORIX</h1>
+  <p class="sub">Deploy the THALVORIX ERC-721 contract on Ink (chainId 57073).
+     Supply 2,222 &middot; max 5 per wallet &middot; free mint by voucher only &middot; royalty 2.5%.</p>
 
-  <div id="mainnetAlert" class="alert"></div>
+  <button id="connect">1. Connect wallet</button>
+  <div class="box" id="walletBox" hidden></div>
 
-  <!-- Step 1: cluster + wallet -->
-  <section class="card">
-    <h2><span class="stepnum">1</span>Cluster &amp; wallet <span id="pillWallet" class="pill">not connected</span></h2>
-    <p>Test on <b>Devnet</b> first if you want. For the real collection choose
-       <b>Mainnet</b>, tick the box and type <span class="mono">MAINNET</span>.
-       Set the same network inside your wallet app, or the wallet may warn about the transaction.</p>
-    <div class="row" role="radiogroup" aria-label="Cluster">
-      <label class="radio"><input type="radio" name="cluster" value="devnet" checked> Devnet (test)</label>
-      <label class="radio"><input type="radio" name="cluster" value="mainnet-beta"> Mainnet (real SOL)</label>
-    </div>
-    <div id="mainnetConfirm" style="display:none">
-      <p style="color:var(--warn)">Mainnet spends real SOL and cannot be undone. Confirm both:</p>
-      <label class="radio"><input type="checkbox" id="mainnetCheck"> I understand this is Mainnet and real SOL will be spent.</label>
-      <input type="text" id="mainnetType" placeholder="Type MAINNET to unlock Mainnet actions" autocomplete="off">
-    </div>
-    <div class="row">
-      <button id="btnPhantom">Connect Phantom</button>
-      <button id="btnSolflare" class="secondary">Connect Solflare</button>
-      <button id="btnRefresh" class="secondary">Refresh balance &amp; status</button>
-    </div>
-    <dl class="kv">
-      <dt>Wallet (root authority)</dt><dd class="mono" id="walletAddr">—</dd>
-      <dt>Balance</dt><dd id="walletBal">—</dd>
-      <dt>RPC</dt><dd class="mono" id="rpcUrl">—</dd>
-    </dl>
-    <p class="small" id="faucetNote">Devnet SOL is free: <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a></p>
-  </section>
+  <label for="owner">Owner address (can pause mint, rotate signer)</label>
+  <input id="owner" placeholder="0x..." autocomplete="off" spellcheck="false">
+  <label for="royalty">Royalty receiver address (gets 2.5% of secondary sales)</label>
+  <input id="royalty" placeholder="0x..." autocomplete="off" spellcheck="false">
+  <label for="signer">Voucher signer address (the MCP server signing key's address)</label>
+  <input id="signer" value="0x303846aa95da9aa8c719e0b65ab77928a3951e48" placeholder="0x..." autocomplete="off" spellcheck="false">
 
-  <!-- Step 2: authority design -->
-  <section class="card">
-    <h2><span class="stepnum">2</span>Check the authorities <span id="pillAuth" class="pill">waiting for wallet</span></h2>
-    <p><b>Root update authority = your connected wallet.</b> Only you can change the
-       collection, change royalties, or revoke the server delegate. The server is
-       added as an <b>UpdateDelegate</b> (<span class="mono">additionalDelegates</span>):
-       it can mint assets into this collection and update asset/collection metadata,
-       but it <b>cannot</b> change the root authority and <b>cannot</b> add or remove
-       delegates. If the server key ever leaks, you revoke it with your wallet and
-       the collection stays yours. (There is no “PermanentUpdateDelegate” in
-       Metaplex Core — this revocable delegate is the safe equivalent.)</p>
-    <dl class="kv">
-      <dt>Collection name</dt><dd>THALVORIX</dd>
-      <dt>Collection URI</dt><dd class="mono">https://thalvorix.xyz/nft/collection.json</dd>
-      <dt>Root update authority</dt><dd class="mono" id="rootAddr">— connect wallet —</dd>
-      <dt>Royalty</dt><dd>2.5% (250bps), 100% to your wallet</dd>
-      <dt>Royalty receiver</dt><dd class="mono" id="royaltyAddr">— connect wallet —</dd>
-    </dl>
-    <label for="serverAddr">Server mint authority (public key only — the MCP server holds its secret):</label>
-    <input type="text" id="serverAddr" class="mono" autocomplete="off" spellcheck="false"
-           value="JAN5uyjJ3L5QCznk5tniq6zNPDXpgtnBmcJUbXn7CBA9">
-    <p class="small" id="serverHint">Pre-filled with the existing server signer public key.
-       You may paste a different server public key before creating — after creation,
-       changing the delegate needs a separate update transaction signed by your wallet.
-       Never paste a secret key or seed phrase here.</p>
-    <p class="small">Honest limits of the cheap path: the on-chain collection has no
-       built-in supply cap. The 2,222 supply and max 5 per wallet are enforced by the
-       MCP server before it mints. Each mint costs the payer about 0.00217 SOL
-       (asset rent + 0.0015 SOL Metaplex Core protocol fee + fees); if the server pays
-       for all 2,222 mints, fund it with about 4.82 SOL over the drop.</p>
-  </section>
+  <button id="estimate" disabled>2. Check deploy cost</button>
+  <div class="box" id="estimateBox" hidden></div>
 
-  <!-- Costs -->
-  <section class="card">
-    <h2>Exact cost before you sign</h2>
-    <p>One transaction, two signatures (your wallet + the new collection account).
-       Rent is read live from the RPC for the exact 215-byte collection account
-       (verified in a local LiteSVM run of this exact instruction: 215 bytes,
-       no Metaplex protocol fee for collection creation). No priority fee.</p>
-    <table>
-      <thead><tr><th>Item</th><th class="r">SOL</th></tr></thead>
-      <tbody id="costRows"><tr><td colspan="2">Reading live rent from RPC…</td></tr></tbody>
-    </table>
-    <p id="costVerdict" class="small"></p>
-  </section>
-
-  <!-- Step 3: create -->
-  <section class="card">
-    <h2><span class="stepnum">3</span>Create collection <span id="pillCollection" class="pill">not created</span></h2>
-    <p>Creates the Metaplex Core collection <b>THALVORIX</b> with the 250bps royalties
-       plugin and the server UpdateDelegate above. One wallet approval.
-       Do this <b>once</b> per cluster — creating again makes a second, separate collection.</p>
-    <dl class="kv">
-      <dt>Collection address</dt><dd class="mono" id="collectionAddr">—</dd>
-      <dt>Transaction</dt><dd class="mono" id="txSig">—</dd>
-    </dl>
-    <div class="row">
-      <button id="btnCollection" disabled>Create Collection THALVORIX (250bps)</button>
-      <button id="btnForget" class="secondary" style="display:none">Forget saved address</button>
-    </div>
-    <p class="small" id="collectionHint"></p>
-    <input type="text" id="manualCollection" placeholder="Already created? Paste the existing collection address here to verify it">
-    <div class="row">
-      <button id="btnUseCollection" class="secondary">Verify this collection</button>
-    </div>
-  </section>
-
-  <!-- Result -->
-  <section class="result" id="resultBox">
-    <h2 style="margin:0">Collection address — send this to Muse</h2>
-    <div class="big" id="resultAddr">—</div>
-    <p class="small" id="resultMeta"></p>
-    <div class="row">
-      <button id="btnCopyAddr">Copy collection address</button>
-      <button id="btnCopySummary" class="secondary">Copy full summary for Muse</button>
-      <a id="explorerLink" href="#" target="_blank" rel="noopener">View on Solana Explorer</a>
-    </div>
-    <p class="small" id="copyHint"></p>
-  </section>
-
-  <section class="card">
-    <h2>Log</h2>
-    <div id="log">Loading libraries…</div>
-  </section>
-  <p class="small">The collection address is remembered in this browser (localStorage) per cluster
-     so a reload still shows it. No secret keys are stored or sent anywhere by this page.</p>
+  <button id="deploy" disabled>3. Deploy contract (you sign)</button>
+  <div class="box" id="resultBox" hidden></div>
 </main>
-<script type="module">
-/* =====================================================================
-   THALVORIX server-mint setup — single file, owner-signed only.
 
-   Creates ONE Metaplex Core collection:
-     - root updateAuthority  = connected owner wallet (Yazz)
-     - Royalties plugin      = 250bps (2.5%), 100% to owner wallet
-     - UpdateDelegate plugin = additionalDelegates [server mint authority],
-       plugin authority defaults to the root update authority, so only the
-       owner can revoke/rotate the server delegate. The server can mint
-       assets into the collection (create with authority = server signer,
-       collection set) without the owner online; it cannot change the root
-       authority or the delegate list. There is no PermanentUpdateDelegate
-       in mpl-core (verified against @metaplex-foundation/mpl-core 1.10.0:
-       PluginType has UpdateDelegate = 4, permanent variants exist only for
-       freeze/transfer/burn).
-
-   CreateCollectionV1 is encoded manually (borsh) and was verified
-   byte-for-byte against the mpl-core 1.10.0 serializer, then executed in
-   LiteSVM with the real mpl-core program: collection account = 215 bytes,
-   total cost = rent(215) + 2 signature fees, no protocol fee; a server
-   delegate mint into the collection succeeded and a non-delegate mint
-   was rejected.
-   ===================================================================== */
-const COLLECTION_NAME = "THALVORIX";
-const COLLECTION_URI  = "https://thalvorix.xyz/nft/collection.json";
-const ROYALTY_BPS     = 250;              // 2.5% — 250bps
-const COLLECTION_BYTES = 215;             // exact account size for name/uri/plugins above (LiteSVM-verified)
-const FEE_PER_SIG     = 5000;             // lamports, base fee only
-const DEFAULT_SERVER_MINT_AUTHORITY = "JAN5uyjJ3L5QCznk5tniq6zNPDXpgtnBmcJUbXn7CBA9";
-
-const RPC = {
-  "devnet":       ["https://api.devnet.solana.com", "https://solana-devnet-rpc.publicnode.com"],
-  "mainnet-beta": ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"],
+<script>
+// Thalvorix.sol creation bytecode (solc 0.8.38, optimizer 200 runs).
+// Constructor: (address owner, address royaltyReceiver, address signer).
+const BYTECODE = "0x60a060405234801561000f575f5ffd5b5060405161213738038061213783398101604081905261002e91610306565b6001600160a01b0383166100895760405162461bcd60e51b815260206004820152601560248201527f6f776e6572206973207a65726f2061646472657373000000000000000000000060448201526064015b60405180910390fd5b6001600160a01b0382166100df5760405162461bcd60e51b815260206004820181905260248201527f726f79616c7479207265636569766572206973207a65726f20616464726573736044820152606401610080565b6001600160a01b0381166101355760405162461bcd60e51b815260206004820152601660248201527f7369676e6572206973207a65726f2061646472657373000000000000000000006044820152606401610080565b5f80546001600160a01b038581166001600160a01b03199283161790925560028054858416908316179055600180549284169290911691909117815560408051808201825260098152680a8908298ac9ea492b60bb1b60209182015281518083018352928352603160f81b9281019290925280517f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f928101929092527f13f0e1c7abe6a44a972d60d2ebfff7287f449a2b9955655b2d1b88a6981f6dff908201527fc89efdaa54c0f20c7adf612882df0950f5a951637e0307cdcb4c672f298b8bc660608201524660808201523060a082015260c00160408051601f198184030181529082905280516020909101206080526001600160a01b038416905f907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0908290a36040516001600160a01b038216905f907f2d025324f0a785e8c12d0a0d91a9caa49df4ef20ff87e0df7213a1d4f3157beb908290a36040516001600160a01b038316905f907f67b490a6eb879b67b91826b576ca0a1ba79f82484d43c4e330e3948dac8182d7908290a3505050610346565b80516001600160a01b0381168114610301575f5ffd5b919050565b5f5f5f60608486031215610318575f5ffd5b610321846102eb565b925061032f602085016102eb565b915061033d604085016102eb565b90509250925092565b608051611dd26103655f395f818161047e0152610da70152611dd25ff3fe608060405234801561000f575f5ffd5b50600436106101dc575f3560e01c80636c19e78311610109578063a2309ff81161009e578063e985e9c51161006e578063e985e9c51461042e578063f2fde38b14610469578063f698da251461047c578063f90a2f30146104a2575f5ffd5b8063a2309ff8146103ec578063b6935501146103f5578063b88d4fde14610408578063c87b56dd1461041b575f5ffd5b80638dc251e3116100d95780638dc251e3146103b357806395d89b41146102085780639fbc8713146103c6578063a22cb465146103d9575f5ffd5b80636c19e7831461036757806370a082311461037a5780637e4831d31461038d5780638da5cb5b146103a1575f5ffd5b806323b872dd1161017f57806342842e0e1161014f57806342842e0e1461032657806349c657db146103395780634a85329e146103415780636352211e14610354575f5ffd5b806323b872dd146102b95780632a55205a146102cc57806332cb6b0c146102fe5780633a602b4d14610307575f5ffd5b8063095ea7b3116101ba578063095ea7b3146102685780630f2cdd6c1461027d57806311c0bcc914610293578063238ac933146102a6575f5ffd5b806301ffc9a7146101e057806306fdde0314610208578063081812fc1461023d575b5f5ffd5b6101f36101ee366004611848565b6104cf565b60405190151581526020015b60405180910390f35b610230604051806040016040528060098152602001680a8908298ac9ea492b60bb1b81525081565b6040516101ff9190611891565b61025061024b3660046118a3565b61053b565b6040516001600160a01b0390911681526020016101ff565b61027b6102763660046118d5565b610592565b005b610285600581565b6040519081526020016101ff565b61027b6102a1366004611913565b6106ef565b600154610250906001600160a01b031681565b61027b6102c7366004611992565b610c5c565b6102df6102da3660046119cc565b610c93565b604080516001600160a01b0390931683526020830191909152016101ff565b6102856108ae81565b6102856103153660046119ec565b60046020525f908152604090205481565b61027b610334366004611992565b610cf7565b61028560fa81565b61028561034f366004611a05565b610d11565b6102506103623660046118a3565b610df5565b61027b6103753660046119ec565b610e29565b6102856103883660046119ec565b610efc565b6002546101f390600160a01b900460ff1681565b5f54610250906001600160a01b031681565b61027b6103c13660046119ec565b610f6e565b600254610250906001600160a01b031681565b61027b6103e7366004611a2e565b611048565b61028560035481565b61027b610403366004611a5f565b6110ff565b61027b610416366004611a8c565b611180565b6102306104293660046118a3565b6111be565b6101f361043c366004611b69565b6001600160a01b039182165f90815260096020908152604080832093909416825291909152205460ff1690565b61027b6104773660046119ec565b61123d565b7f0000000000000000000000000000000000000000000000000000000000000000610285565b6101f36104b03660046118d5565b600560209081525f928352604080842090915290825290205460ff1681565b5f6301ffc9a760e01b6001600160e01b0319831614806104ff57506380ac58cd60e01b6001600160e01b03198316145b8061051a5750635b5e139f60e01b6001600160e01b03198316145b80610535575063152a902d60e11b6001600160e01b03198316145b92915050565b5f818152600660205260408120546001600160a01b03166105775760405162461bcd60e51b815260040161056e90611b91565b60405180910390fd5b505f908152600860205260409020546001600160a01b031690565b5f61059c82610df5565b9050806001600160a01b0316836001600160a01b0316036105ff5760405162461bcd60e51b815260206004820152601960248201527f617070726f76616c20746f2063757272656e74206f776e657200000000000000604482015260640161056e565b336001600160a01b038216148061063857506001600160a01b0381165f90815260096020908152604080832033845290915290205460ff165b6106945760405162461bcd60e51b815260206004820152602760248201527f617070726f76652063616c6c6572206973206e6f74206f776e6572206f72206f6044820152663832b930ba37b960c91b606482015260840161056e565b5f8281526008602052604080822080546001600160a01b0319166001600160a01b0387811691821790925591518593918516917f8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b92591a4505050565b600254600160a01b900460ff16156107375760405162461bcd60e51b815260206004820152600b60248201526a1b5a5b9d081c185d5cd95960aa1b604482015260640161056e565b5f61074560208501856119ec565b6001600160a01b0316036107945760405162461bcd60e51b815260206004820152601660248201527577616c6c6574206973207a65726f206164647265737360501b604482015260640161056e565b82606001354211156107da5760405162461bcd60e51b815260206004820152600f60248201526e1d9bdd58da195c88195e1c1a5c9959608a1b604482015260640161056e565b60018360200135101580156107f557506108ae836020013511155b6108385760405162461bcd60e51b8152602060048201526014602482015273746f6b656e4964206f7574206f662072616e676560601b604482015260640161056e565b6020808401355f908152600690915260409020546001600160a01b0316156108995760405162461bcd60e51b81526020600482015260146024820152731d1bdad95b88185b1c9958591e481b5a5b9d195960621b604482015260640161056e565b6108ae600354106108df5760405162461bcd60e51b815260206004820152601060248201526f1cdd5c1c1b1e48195e1a185d5cdd195960821b604482015260640161056e565b600560045f6108f160208701876119ec565b6001600160a01b03166001600160a01b031681526020019081526020015f2054106109555760405162461bcd60e51b81526020600482015260146024820152731dd85b1b195d081b1a5b5a5d081c995858da195960621b604482015260640161056e565b60055f61096560208601866119ec565b6001600160a01b0316815260208082019290925260409081015f90812086830135825290925290205460ff16156109d35760405162461bcd60e51b81526020600482015260126024820152711b9bdb98d948185b1c9958591e481d5cd95960721b604482015260640161056e565b5f6109e76109e085610d11565b8484611315565b90506001600160a01b03811615801590610a0e57506001546001600160a01b038281169116145b610a5a5760405162461bcd60e51b815260206004820152601960248201527f696e76616c696420766f7563686572207369676e617475726500000000000000604482015260640161056e565b600160055f610a6c60208801886119ec565b6001600160a01b0316815260208082019290925260409081015f9081208883013582528352908120805460ff191693151593909317909255600191600491610ab6908801886119ec565b6001600160a01b03166001600160a01b031681526020019081526020015f205f828254610ae39190611bd3565b92505081905550600160035f828254610afc9190611bd3565b90915550610b0f905060208501856119ec565b602085810180355f90815260069092526040822080546001600160a01b0319166001600160a01b03949094169390931790925560019160079190610b5390886119ec565b6001600160a01b03166001600160a01b031681526020019081526020015f205f828254610b809190611bd3565b909155505060208401803590610b9690866119ec565b6001600160a01b03165f6001600160a01b03167fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef60405160405180910390a460208401803590610be690866119ec565b6001600160a01b03167f2b09b67e49bf155647b6fdb3e3db5b4ebcb330f22aaef861ccd03bad135ba2318660400135604051610c2491815260200190565b60405180910390a3610c565f610c3d60208701876119ec565b866020013560405180602001604052805f8152506113f5565b50505050565b610c6783338361156d565b610c835760405162461bcd60e51b815260040161056e90611be6565b610c8e838383611606565b505050565b5f8281526006602052604081205481906001600160a01b0316610cc85760405162461bcd60e51b815260040161056e90611b91565b6002546001600160a01b0316612710610ce260fa86611c2e565b610cec9190611c59565b915091509250929050565b610c8e83838360405180602001604052805f815250611180565b5f807fe24a9e1ab85f25de351ca3e670b3903886e8aa0c9fcb5941003442b4fd261a75610d4160208501856119ec565b604080516020818101949094526001600160a01b0390921682820152918501356060828101919091529185013560808201529084013560a082015260c00160408051601f1981840301815290829052805160209182012061190160f01b918301919091527f0000000000000000000000000000000000000000000000000000000000000000602283015260428201819052915060620160405160208183030381529060405280519060200120915050919050565b5f818152600660205260408120546001600160a01b0316806105355760405162461bcd60e51b815260040161056e90611b91565b5f546001600160a01b03163314610e525760405162461bcd60e51b815260040161056e90611c6c565b6001600160a01b038116610ea15760405162461bcd60e51b81526020600482015260166024820152757369676e6572206973207a65726f206164647265737360501b604482015260640161056e565b6001546040516001600160a01b038084169216907f2d025324f0a785e8c12d0a0d91a9caa49df4ef20ff87e0df7213a1d4f3157beb905f90a3600180546001600160a01b0319166001600160a01b0392909216919091179055565b5f6001600160a01b038216610f535760405162461bcd60e51b815260206004820152601760248201527f62616c616e6365206f66207a65726f2061646472657373000000000000000000604482015260640161056e565b506001600160a01b03165f9081526007602052604090205490565b5f546001600160a01b03163314610f975760405162461bcd60e51b815260040161056e90611c6c565b6001600160a01b038116610fed5760405162461bcd60e51b815260206004820181905260248201527f726f79616c7479207265636569766572206973207a65726f2061646472657373604482015260640161056e565b6002546040516001600160a01b038084169216907f67b490a6eb879b67b91826b576ca0a1ba79f82484d43c4e330e3948dac8182d7905f90a3600280546001600160a01b0319166001600160a01b0392909216919091179055565b336001600160a01b038316036110945760405162461bcd60e51b815260206004820152601160248201527030b8383937bb32903a379031b0b63632b960791b604482015260640161056e565b335f8181526009602090815260408083206001600160a01b03871680855290835292819020805460ff191686151590811790915590519081529192917f17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31910160405180910390a35050565b5f546001600160a01b031633146111285760405162461bcd60e51b815260040161056e90611c6c565b60028054821515600160a01b0260ff60a01b199091161790556040517f0fb79081612032f5ce63340f421121d9f8b8ea04158f08b2dfafacb3393caf989061117590831515815260200190565b60405180910390a150565b61118b84338461156d565b6111a75760405162461bcd60e51b815260040161056e90611be6565b6111b2848484611606565b610c56848484846113f5565b5f818152600660205260409020546060906001600160a01b03166111f45760405162461bcd60e51b815260040161056e90611b91565b604051806060016040528060238152602001611d7a602391396112168361172b565b604051602001611227929190611ca6565b6040516020818303038152906040529050919050565b5f546001600160a01b031633146112665760405162461bcd60e51b815260040161056e90611c6c565b6001600160a01b0381166112bc5760405162461bcd60e51b815260206004820152601960248201527f6e6577206f776e6572206973207a65726f206164647265737300000000000000604482015260640161056e565b5f80546040516001600160a01b03808516939216917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e091a35f80546001600160a01b0319166001600160a01b0392909216919091179055565b5f6041821461132557505f6113ee565b8235602084013560408501355f1a7f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0821115611366575f93505050506113ee565b8060ff16601b1415801561137e57508060ff16601c14155b1561138e575f93505050506113ee565b604080515f81526020810180835289905260ff831691810191909152606081018490526080810183905260019060a0016020604051602081039080840390855afa1580156113de573d5f5f3e3d5ffd5b5050506020604051035193505050505b9392505050565b6001600160a01b0383163b15610c5657604051630a85bd0160e11b81526001600160a01b0384169063150b7a0290611437903390889087908790600401611cd0565b6020604051808303815f875af1925050508015611471575060408051601f3d908101601f1916820190925261146e91810190611d0c565b60015b611506573d80801561149e576040519150601f19603f3d011682016040523d82523d5f602084013e6114a3565b606091505b5080515f036114fe5760405162461bcd60e51b815260206004820152602160248201527f7472616e7366657220746f206e6f6e2d726563656976657220636f6e747261636044820152601d60fa1b606482015260840161056e565b805181602001fd5b6001600160e01b03198116630a85bd0160e11b146115665760405162461bcd60e51b815260206004820152601760248201527f72656365697665722072656a656374656420746f6b656e000000000000000000604482015260640161056e565b5050505050565b5f5f61157883610df5565b9050806001600160a01b0316856001600160a01b03161480156115fd5750806001600160a01b0316846001600160a01b031614806115da57506001600160a01b038082165f9081526009602090815260408083209388168352929052205460ff165b806115fd57505f838152600860205260409020546001600160a01b038581169116145b95945050505050565b6001600160a01b03821661165c5760405162461bcd60e51b815260206004820152601860248201527f7472616e7366657220746f207a65726f20616464726573730000000000000000604482015260640161056e565b5f81815260086020908152604080832080546001600160a01b03191690556001600160a01b03861683526007909152812080546001929061169e908490611d27565b90915550506001600160a01b0382165f9081526007602052604081208054600192906116cb908490611bd3565b90915550505f8181526006602052604080822080546001600160a01b0319166001600160a01b0386811691821790925591518493918716917fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef91a4505050565b6060815f036117515750506040805180820190915260018152600360fc1b602082015290565b815f5b811561177a578061176481611d3a565b91506117739050600a83611c59565b9150611754565b5f8167ffffffffffffffff81111561179457611794611a78565b6040519080825280601f01601f1916602001820160405280156117be576020820181803683370190505b5090505b8415611828576117d3600183611d27565b91506117e0600a86611d52565b6117eb906030611bd3565b60f81b81838151811061180057611800611d65565b60200101906001600160f81b03191690815f1a905350611821600a86611c59565b94506117c2565b949350505050565b6001600160e01b031981168114611845575f5ffd5b50565b5f60208284031215611858575f5ffd5b81356113ee81611830565b5f81518084528060208401602086015e5f602082860101526020601f19601f83011685010191505092915050565b602081525f6113ee6020830184611863565b5f602082840312156118b3575f5ffd5b5035919050565b80356001600160a01b03811681146118d0575f5ffd5b919050565b5f5f604083850312156118e6575f5ffd5b6118ef836118ba565b946020939093013593505050565b5f6080828403121561190d575f5ffd5b50919050565b5f5f5f60a08486031215611925575f5ffd5b61192f85856118fd565b9250608084013567ffffffffffffffff81111561194a575f5ffd5b8401601f8101861361195a575f5ffd5b803567ffffffffffffffff811115611970575f5ffd5b866020828401011115611981575f5ffd5b939660209190910195509293505050565b5f5f5f606084860312156119a4575f5ffd5b6119ad846118ba565b92506119bb602085016118ba565b929592945050506040919091013590565b5f5f604083850312156119dd575f5ffd5b50508035926020909101359150565b5f602082840312156119fc575f5ffd5b6113ee826118ba565b5f60808284031215611a15575f5ffd5b6113ee83836118fd565b803580151581146118d0575f5ffd5b5f5f60408385031215611a3f575f5ffd5b611a48836118ba565b9150611a5660208401611a1f565b90509250929050565b5f60208284031215611a6f575f5ffd5b6113ee82611a1f565b634e487b7160e01b5f52604160045260245ffd5b5f5f5f5f60808587031215611a9f575f5ffd5b611aa8856118ba565b9350611ab6602086016118ba565b925060408501359150606085013567ffffffffffffffff811115611ad8575f5ffd5b8501601f81018713611ae8575f5ffd5b803567ffffffffffffffff811115611b0257611b02611a78565b604051601f8201601f19908116603f0116810167ffffffffffffffff81118282101715611b3157611b31611a78565b604052818152828201602001891015611b48575f5ffd5b816020840160208301375f6020838301015280935050505092959194509250565b5f5f60408385031215611b7a575f5ffd5b611b83836118ba565b9150611a56602084016118ba565b6020808252601490820152731d1bdad95b88191bd95cc81b9bdd08195e1a5cdd60621b604082015260600190565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561053557610535611bbf565b60208082526028908201527f7472616e736665722063616c6c6572206973206e6f74206f776e6572206f7220604082015267185c1c1c9bdd995960c21b606082015260800190565b808202811582820484141761053557610535611bbf565b634e487b7160e01b5f52601260045260245ffd5b5f82611c6757611c67611c45565b500490565b6020808252600990820152683737ba1037bbb732b960b91b604082015260600190565b5f81518060208401855e5f93019283525090919050565b5f611cba611cb48386611c8f565b84611c8f565b64173539b7b760d91b8152600501949350505050565b6001600160a01b03858116825284166020820152604081018390526080606082018190525f90611d0290830184611863565b9695505050505050565b5f60208284031215611d1c575f5ffd5b81516113ee81611830565b8181038181111561053557610535611bbf565b5f60018201611d4b57611d4b611bbf565b5060010190565b5f82611d6057611d60611c45565b500690565b634e487b7160e01b5f52603260045260245ffdfe68747470733a2f2f7468616c766f7269782e78797a2f6e66742f6d657461646174612fa2646970667358221220096d62660713edf6ae64a4ac054e370c542fab8ee3f500c19e6a73215333fbf864736f6c63430008260033";
+const INK = {
+  chainId: "0xdef1", // 57073
+  chainName: "Ink",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: ["https://rpc-gel.inkonchain.com"],
+  blockExplorerUrls: ["https://explorer.inkonchain.com"],
 };
-const MPL_CORE_ID = "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d";
-
-// ---------- tiny DOM / log helpers ----------
 const $ = (id) => document.getElementById(id);
-const logEl = $("log");
-let logStarted = false;
-function log(msg, cls) {
-  if (!logStarted) { logEl.textContent = ""; logStarted = true; }
-  const line = document.createElement("div");
-  if (cls) line.className = cls;
-  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-  logEl.appendChild(line);
-  logEl.scrollTop = logEl.scrollHeight;
-}
-const errMsg = (e) => (e && (e.message || String(e))) || "unknown error";
-const sol = (lamports) => (lamports / 1e9).toFixed(9).replace(/0+$/, "").replace(/\.$/, ".0") + " SOL";
-const explorer = (addr) =>
-  `https://explorer.solana.com/address/${addr}` + (S.cluster === "devnet" ? "?cluster=devnet" : "");
+let account = null;
+let deployData = null;
 
-// ---------- load @solana/web3.js from CDN (esm), with fallback ----------
-let W = null;
-async function loadWeb3() {
-  const urls = [
-    "https://esm.sh/@solana/web3.js@1.98.0",
-    "https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/+esm",
-  ];
-  let lastErr;
-  for (const u of urls) {
-    try { const m = await import(u); if (m && m.Connection) { log(`Loaded @solana/web3.js from ${u}`, "ok"); return m; } }
-    catch (e) { lastErr = e; log(`CDN failed: ${u} — ${errMsg(e)}`, "err"); }
-  }
-  throw lastErr || new Error("Could not load @solana/web3.js from any CDN");
-}
-
-// ---------- state ----------
-const S = {
-  cluster: "devnet", provider: null, providerName: null, wallet: null,
-  balance: null, collectionAddress: null, collectionCreated: false,
-  txSig: null, rent: null, busy: false, rpcIndex: 0,
+const isAddress = (s) => /^0x[0-9a-fA-F]{40}$/.test((s || "").trim());
+const addressWord = (a) => "000000000000000000000000" + a.trim().slice(2).toLowerCase();
+const formatEth = (wei) => {
+  const whole = wei / 10n ** 18n;
+  const frac = (wei % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
+  return frac ? whole + "." + frac : whole.toString();
 };
-const storeKey = () => `thalvorix-server-mint-${S.cluster}`;
-function persist() {
+const show = (id, html) => { const el = $(id); el.hidden = false; el.innerHTML = html; };
+
+async function ensureInk() {
   try {
-    localStorage.setItem(storeKey(), JSON.stringify({
-      collectionAddress: S.collectionAddress, txSig: S.txSig,
-    }));
-  } catch (_) { /* storage unavailable: page still works, resume just won't */ }
-}
-function restore() {
-  S.collectionAddress = null; S.collectionCreated = false; S.txSig = null;
-  try {
-    const raw = localStorage.getItem(storeKey());
-    if (raw) { const d = JSON.parse(raw);
-      S.collectionAddress = d.collectionAddress || null;
-      S.txSig = d.txSig || null;
-    }
-  } catch (_) {}
-}
-
-// ---------- RPC with fallback ----------
-function connection() {
-  return new W.Connection(RPC[S.cluster][S.rpcIndex], "confirmed");
-}
-async function rpc(fn, what) {
-  try { return await fn(connection()); }
-  catch (e) {
-    if (S.rpcIndex === 0) {
-      S.rpcIndex = 1;
-      log(`RPC ${RPC[S.cluster][0]} failed (${what}: ${errMsg(e)}). Trying fallback ${RPC[S.cluster][1]}`, "err");
-      $("rpcUrl").textContent = RPC[S.cluster][1] + " (fallback)";
-      return await fn(connection());
-    }
-    throw e;
-  }
-}
-
-// ---------- byte helpers (no Buffer in browser) ----------
-function u32le(n) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; }
-function concat(parts) {
-  const len = parts.reduce((a, p) => a + p.length, 0);
-  const out = new Uint8Array(len); let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-}
-const utf8 = (s) => new TextEncoder().encode(s);
-const pk = (s) => new W.PublicKey(s);
-const meta = (pubkey, isSigner, isWritable) => ({ pubkey, isSigner, isWritable });
-
-function serverAuthority() {
-  const v = $("serverAddr").value.trim();
-  if (!v) return null;
-  try { const p = pk(v); return p.toBytes().length === 32 ? p : null; }
-  catch (_) { return null; }
-}
-function mainnetUnlocked() {
-  if (S.cluster !== "mainnet-beta") return true;
-  return $("mainnetCheck").checked && $("mainnetType").value.trim() === "MAINNET";
-}
-function totalCost() {
-  return S.rent == null ? null : S.rent + 2 * FEE_PER_SIG;
-}
-
-// ---------- UI refresh (single place that enables/disables buttons) ----------
-function setPill(id, text, cls) { const el = $(id); el.textContent = text; el.className = "pill" + (cls ? " " + cls : ""); }
-function refreshUI() {
-  const connected = !!S.wallet;
-  const unlocked = mainnetUnlocked();
-  const server = serverAuthority();
-  const total = totalCost();
-
-  $("walletAddr").textContent = S.wallet ? S.wallet.toBase58() : "—";
-  $("walletBal").textContent = S.balance == null ? "—" : sol(S.balance) + ` (${S.cluster})`;
-  $("rpcUrl").textContent = RPC[S.cluster][S.rpcIndex] + (S.rpcIndex ? " (fallback)" : "");
-  $("rootAddr").textContent = S.wallet ? S.wallet.toBase58() + " (your wallet)" : "— connect wallet —";
-  $("royaltyAddr").textContent = S.wallet ? S.wallet.toBase58() + " (your wallet)" : "— connect wallet —";
-  $("collectionAddr").textContent = S.collectionAddress || "—";
-  $("txSig").textContent = S.txSig || "—";
-  $("btnForget").style.display = S.collectionAddress ? "" : "none";
-
-  const ma = $("mainnetAlert");
-  if (S.cluster === "mainnet-beta" && !unlocked) {
-    ma.textContent = "Mainnet selected but not unlocked: tick the checkbox and type MAINNET in step 1. The create button stays disabled until then.";
-    ma.className = "alert show";
-  } else if (S.cluster === "mainnet-beta") {
-    ma.textContent = "MAINNET UNLOCKED — creating the collection spends real SOL.";
-    ma.className = "alert bad show";
-  } else ma.className = "alert";
-
-  setPill("pillWallet", connected ? `${S.providerName} connected` : "not connected", connected ? "ok" : "");
-  setPill("pillAuth",
-    !connected ? "waiting for wallet" : !server ? "server key invalid" :
-    server.equals(S.wallet) ? "server = your wallet (not allowed)" : "ready",
-    connected && server && !server.equals(S.wallet) ? "ok" : "warn");
-  setPill("pillCollection",
-    S.collectionCreated ? "created ✓" : (S.collectionAddress ? "address saved, not verified on chain" : "not created"),
-    S.collectionCreated ? "ok" : (S.collectionAddress ? "warn" : ""));
-
-  // Result box: shown whenever a verified collection address is known.
-  const showResult = !!(S.collectionAddress && S.collectionCreated);
-  $("resultBox").className = "result" + (showResult ? " show" : "");
-  if (showResult) {
-    $("resultAddr").textContent = S.collectionAddress;
-    $("resultMeta").textContent =
-      `Cluster: ${S.cluster} · Root update authority: ${S.wallet ? S.wallet.toBase58() : "(connect wallet to show)"} · ` +
-      `Server mint delegate: ${server ? server.toBase58() : $("serverAddr").value.trim()} · Royalty: 250bps`;
-    $("explorerLink").href = explorer(S.collectionAddress);
-  }
-
-  let why = "";
-  if (S.collectionCreated) why = "Collection already created on this cluster — do not create a second one. Copy the address below and send it to Muse.";
-  else if (!connected) why = "Connect Phantom or Solflare first (step 1).";
-  else if (!unlocked) why = "Unlock Mainnet in step 1 first (checkbox + type MAINNET).";
-  else if (!server) why = "Server mint authority public key is missing or invalid (step 2).";
-  else if (server.equals(S.wallet)) why = "Server mint authority must be different from your wallet — the delegate cannot be the root authority itself.";
-  else if (total == null) why = "Waiting for the live rent figure from the RPC…";
-  else if (S.balance != null && S.balance < total)
-    why = `Balance too low: need ${sol(total)}, have ${sol(S.balance)}, short ${sol(total - S.balance)}.`;
-  $("btnCollection").disabled = S.busy || !!why;
-  $("collectionHint").textContent = why ||
-    `Ready. One approval in your wallet. Exact total ${sol(total)} on ${S.cluster}.`;
-
-  renderCosts();
-}
-function renderCosts() {
-  const tb = $("costRows");
-  const total = totalCost();
-  if (total == null) {
-    tb.innerHTML = `<tr><td colspan="2">Reading live rent from RPC…</td></tr>`;
-    $("costVerdict").textContent = "";
-    return;
-  }
-  const row = (name, lamports) => `<tr><td>${name}</td><td class="r">${sol(lamports)}</td></tr>`;
-  tb.innerHTML =
-    row(`Collection account rent (${COLLECTION_BYTES} bytes, live from RPC)`, S.rent) +
-    row("Transaction fees (2 signatures × 5,000 lamports)", 2 * FEE_PER_SIG) +
-    row("Metaplex Core protocol fee for collection creation", 0) +
-    `<tr class="total"><td>Total to sign</td><td class="r">${sol(total)}</td></tr>`;
-  const v = $("costVerdict");
-  if (S.balance == null) v.textContent = "Connect a wallet to compare with your balance.";
-  else if (S.balance < total)
-    v.innerHTML = `<span style="color:var(--bad)">Balance ${sol(S.balance)} is below the total ${sol(total)} — short ${sol(total - S.balance)}.</span>`;
-  else v.innerHTML = `<span style="color:var(--lime)">Balance ${sol(S.balance)} covers the total ${sol(total)}.</span>`;
-}
-
-// ---------- on-chain status ----------
-async function refreshStatus() {
-  S.rent = await rpc((c) => c.getMinimumBalanceForRentExemption(COLLECTION_BYTES), "rent");
-  if (S.wallet) S.balance = await rpc((c) => c.getBalance(S.wallet), "balance");
-  if (S.collectionAddress) {
-    const info = await rpc((c) => c.getAccountInfo(pk(S.collectionAddress)), "collection account");
-    S.collectionCreated = !!(info && info.owner.equals(pk(MPL_CORE_ID)));
-  } else S.collectionCreated = false;
-  refreshUI();
-}
-async function refreshAll(reason) {
-  try {
-    await refreshStatus();
-    if (reason) log(`Status refreshed (${reason}). Balance ${S.balance == null ? "—" : sol(S.balance)} on ${S.cluster}. Collection ${S.collectionCreated ? "exists ✓ " + S.collectionAddress : "not created yet"}.`);
-  } catch (e) { log(`Status refresh failed: ${errMsg(e)}`, "err"); refreshUI(); }
-}
-
-// ---------- wallet ----------
-function getProvider(name) {
-  if (name === "Phantom") {
-    const p = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
-    if (!p) throw new Error("Phantom not found in this browser. Install the Phantom extension, unlock it, then retry.");
-    return p;
-  }
-  const p = window.solflare;
-  if (!p || !p.isSolflare) throw new Error("Solflare not found in this browser. Install the Solflare extension, unlock it, then retry.");
-  return p;
-}
-async function connectWallet(name) {
-  try {
-    const provider = getProvider(name);
-    const resp = await provider.connect();
-    const pub = (resp && resp.publicKey) || provider.publicKey;
-    if (!pub) throw new Error(`${name} connected but returned no public key.`);
-    S.provider = provider; S.providerName = name;
-    S.wallet = pk(pub.toString());
-    log(`${name} connected: ${S.wallet.toBase58()}`, "ok");
-    if (provider.on) provider.on("accountChanged", (k) => {
-      S.wallet = k ? pk(k.toString()) : null;
-      log(k ? `Wallet account changed: ${S.wallet.toBase58()}` : "Wallet disconnected.", k ? "ok" : "err");
-      refreshAll("account change");
-    });
-    await refreshAll("connect");
-  } catch (e) { log(`Connect ${name} failed: ${errMsg(e)}`, "err"); refreshUI(); }
-}
-
-// ---------- create collection (manual CreateCollectionV1 encoding) ----------
-/* Borsh layout, verified byte-for-byte against mpl-core 1.10.0:
-     u8 discriminator = 1 (CreateCollectionV1)
-     str name, str uri (u32 LE length + utf8)
-     opt plugins: tag 1, vec length 2
-       [0] plugin variant 0 = Royalties:
-           u16 basisPoints, vec creators (address + u8 percentage),
-           ruleSet variant 0 = None, plugin authority opt tag 0 (default)
-       [1] plugin variant 4 = UpdateDelegate:
-           vec additionalDelegates (32-byte addresses),
-           plugin authority opt tag 0 (default = root update authority,
-           so only the owner can revoke/rotate the server delegate)
-   Accounts: [collection (writable signer, fresh keypair),
-              updateAuthority (readonly) = owner wallet,
-              payer (writable signer) = owner wallet,
-              systemProgram (readonly)]                              */
-async function createCollection() {
-  const server = serverAuthority();
-  if (!server) throw new Error("Server mint authority public key is invalid.");
-  if (server.equals(S.wallet)) throw new Error("Server mint authority must differ from your wallet.");
-  const collectionKp = W.Keypair.generate();
-  const str = (s) => concat([u32le(utf8(s).length), utf8(s)]);
-  const data = concat([
-    new Uint8Array([1]),                       // discriminator CreateCollectionV1
-    str(COLLECTION_NAME),
-    str(COLLECTION_URI),
-    new Uint8Array([1]), u32le(2),             // plugins: Some, 2 plugins
-    new Uint8Array([0]),                       // plugin variant: Royalties
-    new Uint8Array([ROYALTY_BPS & 0xff, ROYALTY_BPS >> 8]), // u16 basisPoints LE (250bps)
-    u32le(1),                                  // creators: 1
-    S.wallet.toBytes(), new Uint8Array([100]), // creator = your wallet, 100%
-    new Uint8Array([0]),                       // ruleSet: None
-    new Uint8Array([0]),                       // plugin authority: None (default)
-    new Uint8Array([4]),                       // plugin variant: UpdateDelegate
-    u32le(1), server.toBytes(),                // additionalDelegates: [server]
-    new Uint8Array([0]),                       // plugin authority: None (default = you)
-  ]);
-  const ix = new W.TransactionInstruction({
-    programId: pk(MPL_CORE_ID),
-    keys: [
-      meta(collectionKp.publicKey, true, true),
-      meta(S.wallet, false, false),
-      meta(S.wallet, true, true),
-      meta(W.SystemProgram.programId, false, false),
-    ],
-    data,
-  });
-  const tx = new W.Transaction();
-  tx.add(ix);
-  tx.feePayer = S.wallet;
-  const bh = await rpc((c) => c.getLatestBlockhash("confirmed"), "blockhash");
-  tx.recentBlockhash = bh.blockhash;
-  tx.partialSign(collectionKp);
-  if (!S.provider || !S.provider.signTransaction) throw new Error("Connected wallet does not expose signTransaction.");
-  log(`Approve in your wallet: create collection ${collectionKp.publicKey.toBase58()} on ${S.cluster}, total ${sol(totalCost())}.`);
-  const signed = await S.provider.signTransaction(tx);
-  const sig = await rpc((c) => c.sendRawTransaction(signed.serialize(), { skipPreflight: false }), "send");
-  log(`Create collection sent: ${sig}`);
-  const conf = await rpc((c) => c.confirmTransaction(
-    { signature: sig, blockhash: tx.recentBlockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed"), "confirm");
-  if (conf.value && conf.value.err)
-    throw new Error(`Create collection failed on chain: ${JSON.stringify(conf.value.err)} (tx ${sig}). Nothing was created; you can retry.`);
-  S.collectionAddress = collectionKp.publicKey.toBase58();
-  S.txSig = sig;
-  persist();
-  log(`Collection created ✓ ${S.collectionAddress} (${explorer(S.collectionAddress)})`, "ok");
-  log(`Root update authority = your wallet ${S.wallet.toBase58()}; server mint delegate = ${server.toBase58()}; royalties 250bps to your wallet.`);
-  log("Copy the collection address below and send it to Muse.", "ok");
-}
-
-// ---------- copy helpers ----------
-async function copyText(text, what) {
-  try { await navigator.clipboard.writeText(text); }
-  catch (_) {
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
-  }
-  $("copyHint").textContent = `${what} copied ✓ Paste it to Muse.`;
-  log(`${what} copied to clipboard.`, "ok");
-}
-function summaryText() {
-  const server = serverAuthority();
-  return [
-    "THALVORIX server-mint collection created",
-    `Cluster: ${S.cluster}`,
-    `Collection: ${S.collectionAddress}`,
-    `Root update authority (Yazz wallet): ${S.wallet ? S.wallet.toBase58() : "-"}`,
-    `Server mint delegate: ${server ? server.toBase58() : $("serverAddr").value.trim()}`,
-    "Royalty: 250bps (2.5%) to Yazz wallet",
-    `Collection URI: ${COLLECTION_URI}`,
-    S.txSig ? `Tx: ${S.txSig}` : null,
-  ].filter(Boolean).join("\n");
-}
-
-// ---------- action wrapper ----------
-async function act(label, fn) {
-  if (S.busy) return;
-  S.busy = true; refreshUI();
-  try { await fn(); }
-  catch (e) { log(`${label} failed: ${errMsg(e)}`, "err"); }
-  finally { S.busy = false; await refreshAll(label); }
-}
-
-// ---------- wiring ----------
-function wire() {
-  document.querySelectorAll('input[name="cluster"]').forEach((r) =>
-    r.addEventListener("change", async () => {
-      S.cluster = r.value; S.rpcIndex = 0; S.balance = null; S.rent = null;
-      $("mainnetConfirm").style.display = S.cluster === "mainnet-beta" ? "block" : "none";
-      $("faucetNote").style.display = S.cluster === "devnet" ? "block" : "none";
-      restore(); persist();
-      log(`Cluster: ${S.cluster}. Saved collection for this cluster: ${S.collectionAddress || "none"}.`);
-      refreshUI();
-      await refreshAll("cluster change");
-    }));
-  $("mainnetCheck").addEventListener("change", refreshUI);
-  $("mainnetType").addEventListener("input", refreshUI);
-  $("serverAddr").addEventListener("input", refreshUI);
-  $("btnPhantom").addEventListener("click", () => connectWallet("Phantom"));
-  $("btnSolflare").addEventListener("click", () => connectWallet("Solflare"));
-  $("btnRefresh").addEventListener("click", () => refreshAll("manual"));
-
-  $("btnCollection").addEventListener("click", () => {
-    const server = serverAuthority();
-    const ok = confirm(
-      `Create the THALVORIX collection on ${S.cluster}?\n\n` +
-      `Root update authority (you): ${S.wallet}\n` +
-      `Server mint delegate: ${server}\n` +
-      `Royalty: 250bps (2.5%) to your wallet\n` +
-      `URI: ${COLLECTION_URI}\n` +
-      `Exact total: ${sol(totalCost())}\n\n` +
-      (S.cluster === "mainnet-beta" ? "This is MAINNET — real SOL, cannot be undone." : "This is Devnet (test)."));
-    if (ok) act("Create collection", createCollection);
-  });
-  $("btnForget").addEventListener("click", async () => {
-    if (!confirm("Forget the saved collection address in this browser? The on-chain collection is NOT deleted. Only do this if that address is wrong.")) return;
-    S.collectionAddress = null; S.collectionCreated = false; S.txSig = null;
-    persist(); refreshUI();
-    log("Saved collection address forgotten in this browser. On-chain collection untouched.");
-    await refreshAll("forget");
-  });
-  $("btnUseCollection").addEventListener("click", async () => {
-    try {
-      S.collectionAddress = pk($("manualCollection").value.trim()).toBase58();
-      S.txSig = null;
-      persist(); refreshUI();
-      await refreshAll("manual collection");
-      log(S.collectionCreated ? "That collection exists on this cluster ✓"
-                              : "That address is not a Metaplex Core collection on this cluster.",
-          S.collectionCreated ? "ok" : "err");
-    } catch (e) { log(`Invalid collection address: ${errMsg(e)}`, "err"); }
-  });
-  $("btnCopyAddr").addEventListener("click", () => copyText(S.collectionAddress, "Collection address"));
-  $("btnCopySummary").addEventListener("click", () => copyText(summaryText(), "Full summary"));
-}
-
-// ---------- boot ----------
-(async () => {
-  try {
-    W = await loadWeb3();
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: INK.chainId }] });
   } catch (e) {
-    log(`Could not load @solana/web3.js: ${errMsg(e)}. Check your connection and reload.`, "err");
-    return;
+    if (e.code === 4902) {
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [INK] });
+    } else { throw e; }
   }
-  if (!$("serverAddr").value.trim()) $("serverAddr").value = DEFAULT_SERVER_MINT_AUTHORITY;
-  restore();
-  wire();
-  refreshUI();
-  await refreshAll("page load");
-  log("Ready. Step 1: connect Phantom or Solflare. Step 2: check authorities. Step 3: create the collection (once).");
-})();
+}
+
+$("connect").onclick = async () => {
+  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found. Install MetaMask (or another EVM wallet) and reload.</span>'); return; }
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    await ensureInk();
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink (chainId " + parseInt(chainId, 16) + "). Switch to Ink and try again.");
+    const balance = BigInt(await window.ethereum.request({ method: "eth_getBalance", params: [account, "latest"] }));
+    show("walletBox", 'Connected: <code>' + account + '</code><br>Network: Ink (57073)<br>Balance: ' + formatEth(balance) + ' ETH');
+    if (!$("owner").value) $("owner").value = account;
+    if (!$("royalty").value) $("royalty").value = account;
+    $("estimate").disabled = false;
+  } catch (e) {
+    show("walletBox", '<span class="err">' + (e.message || e) + '</span>');
+  }
+};
+
+function buildDeployData() {
+  const owner = $("owner").value, royalty = $("royalty").value, signer = $("signer").value;
+  for (const [label, v] of [["Owner", owner], ["Royalty receiver", royalty], ["Signer", signer]]) {
+    if (!isAddress(v)) throw new Error(label + " address is not a valid 0x address.");
+  }
+  return BYTECODE + addressWord(owner) + addressWord(royalty) + addressWord(signer);
+}
+
+$("estimate").onclick = async () => {
+  try {
+    await ensureInk();
+    deployData = buildDeployData();
+    const gas = BigInt(await window.ethereum.request({
+      method: "eth_estimateGas", params: [{ from: account, data: deployData }],
+    }));
+    const gasPrice = BigInt(await window.ethereum.request({ method: "eth_gasPrice" }));
+    const cost = gas * gasPrice;
+    show("estimateBox",
+      "Estimated deploy gas: <b>" + gas.toString() + "</b><br>" +
+      "Current gas price: <b>" + (Number(gasPrice) / 1e9).toFixed(6) + " gwei</b><br>" +
+      "Estimated L2 cost: <b>" + formatEth(cost) + " ETH</b><br>" +
+      '<span class="dim">Ink also charges a small L1 data fee on top; your wallet shows the final total before you sign. Nothing is sent until you press Deploy and confirm in your wallet.</span>');
+    $("deploy").disabled = false;
+  } catch (e) {
+    show("estimateBox", '<span class="err">' + (e.message || e) + '</span>');
+    $("deploy").disabled = true;
+  }
+};
+
+$("deploy").onclick = async () => {
+  try {
+    await ensureInk();
+    deployData = buildDeployData(); // rebuild in case inputs changed
+    show("resultBox", "Waiting for your signature in the wallet...");
+    const txHash = await window.ethereum.request({
+      method: "eth_sendTransaction", params: [{ from: account, data: deployData }],
+    });
+    show("resultBox", 'Deploy transaction sent: <code>' + txHash + '</code><br>Waiting for confirmation on Ink...');
+    let receipt = null;
+    for (let i = 0; i < 120 && !receipt; i++) {
+      receipt = await window.ethereum.request({ method: "eth_getTransactionReceipt", params: [txHash] });
+      if (!receipt) await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (!receipt) throw new Error("No receipt after 4 minutes. Check the transaction on the Ink explorer.");
+    if (receipt.status !== "0x1" || !receipt.contractAddress) {
+      throw new Error("Deploy transaction failed on-chain. Do not retry blindly; check the explorer first.");
+    }
+    const addr = receipt.contractAddress;
+    show("resultBox",
+      '<span class="ok"><b>Contract deployed.</b></span><br>' +
+      'Contract address: <code>' + addr + '</code><br>' +
+      'Gas used: ' + BigInt(receipt.gasUsed).toString() + '<br>' +
+      'Explorer: <a href="https://explorer.inkonchain.com/address/' + addr + '" style="color:#a78bfa">explorer.inkonchain.com/address/' + addr + '</a><br><br>' +
+      '<b>Next steps</b><br>' +
+      '1. Set the MCP Worker var <code>CONTRACT_ADDRESS=' + addr + '</code> and redeploy the Worker.<br>' +
+      '2. Make sure the Worker secret <code>VOUCHER_SIGNER_PRIVATE_KEY</code> matches the signer address you entered above.<br>' +
+      '3. Winners can then claim at the claim page. Do not deploy a second contract.');
+    $("deploy").disabled = true;
+  } catch (e) {
+    show("resultBox", '<span class="err">' + (e.message || e) + '</span>');
+  }
+};
 </script>
 </body>
 </html>
