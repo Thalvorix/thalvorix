@@ -746,7 +746,7 @@ footer .fbrand span{color:var(--acid)}
   ['#codebg','#codebg2'].forEach(function(sel){var el=document.querySelector(sel);if(el)el.style.display='none';});
   var canvas=document.createElement('canvas');canvas.id='codebg-blue';canvas.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';document.body.insertBefore(canvas,document.body.firstChild);
   var ctx=canvas.getContext('2d');
-  var chars='0123456789#@$%&*+=<>/?!~^';
+  var chars='0123456789';
   var colors=['#2e1065','#2e1065','#4c1d95','#4c1d95','#7c3aed','#8b5cf6','#c4b5fd','#ffffff'];
   var cell=22,cells=[],cols=0,rows=0;
   function pick(list){return list[Math.floor(Math.random()*list.length)];}
@@ -841,5 +841,32 @@ footer .fbrand span{color:var(--acid)}
       setTimeout(function(){i=(i+1)%frames.length;img.src='https://thalvorix.xyz/nft/images/'+frames[i]+'.webp';img.style.opacity='1';},400);
     },1900);
   }
+})();
+</script>
+<script>
+(function(){
+  var style=document.createElement('style');
+  style.textContent=
+  '#sq-hero .word{text-shadow:none!important}'+
+  '#sq-hero .word span.thx{color:#ffffff!important}'+
+  '#sq-hero .word span.ink{color:#8b5cf6!important}'+
+  '#sq-hero img,.hero-art,#squbit-style .room-art,#squbit-style .grid button{aspect-ratio:1/1!important}'+
+  '#sq-hero img{width:min(420px,80vw)!important;height:auto!important;object-fit:contain!important}'+
+  '.hero-art img,#squbit-style .grid img,#agentNftImg,img[src*="/nft/images/"]{width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:contain!important}'+
+  '#agentNftImg{width:180px!important;height:180px!important}'+'#sq-hero img{width:min(420px,80vw)!important;height:auto!important}'+
+  '#squbit-style .room-art{height:auto!important;min-height:0!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}';
+  document.head.appendChild(style);
+  var thx=document.querySelector('#sq-hero .word span.thx');
+  var ink=document.querySelector('#sq-hero .word span.ink');
+  if(thx)thx.style.setProperty('color','#ffffff','important');
+  if(ink)ink.style.setProperty('color','#8b5cf6','important');
+  document.querySelectorAll('#squbit-style .room-art').forEach(function(art){
+    art.style.setProperty('background-size','contain','important');
+    art.style.setProperty('background-repeat','no-repeat','important');
+    art.style.setProperty('background-position','center','important');
+    art.style.setProperty('aspect-ratio','1/1','important');
+    art.style.setProperty('height','auto','important');
+    art.style.setProperty('min-height','0','important');
+  });
 })();
 </script>
