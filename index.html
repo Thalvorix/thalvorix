@@ -831,16 +831,6 @@ footer .fbrand span{color:var(--acid)}
   '#squbit-style .grid img{aspect-ratio:1/1!important;object-fit:contain!important}'+
   '.hero-art img{object-fit:contain!important}';
   document.head.appendChild(style);
-  var img=document.querySelector('#sq-hero img');
-  if(img){
-    var frames=[1,2,3,4],i=0;
-    img.style.transition='opacity .4s ease';
-    img.src='https://thalvorix.xyz/nft/images/1.webp';
-    setInterval(function(){
-      img.style.opacity='0';
-      setTimeout(function(){i=(i+1)%frames.length;img.src='https://thalvorix.xyz/nft/images/'+frames[i]+'.webp';img.style.opacity='1';},400);
-    },1900);
-  }
 })();
 </script>
 <script>
@@ -894,8 +884,13 @@ footer .fbrand span{color:var(--acid)}
 (function(){
   var old=document.querySelector('#sq-hero img');
   if(!old)return;
-  var frames=[1,2,3,4].map(function(n){return 'https://thalvorix.xyz/nft/images/'+n+'.webp';});
-  frames.forEach(function(src){var p=new Image();p.src=src;if(p.decode)p.decode().catch(function(){});});
+  var TOTAL=2222;
+  function srcOf(n){return 'https://thalvorix.xyz/nft/images/'+n+'.webp';}
+  var current=1+Math.floor(Math.random()*TOTAL);
+  var nextN=current;
+  function pickNext(){var n;do{n=1+Math.floor(Math.random()*TOTAL);}while(n===current);return n;}
+  nextN=pickNext();
+  var pre=new Image();pre.src=srcOf(nextN);if(pre.decode)pre.decode().catch(function(){});
   var wrap=document.createElement('div');
   wrap.style.cssText='position:relative;width:min(420px,80vw);aspect-ratio:1/1;margin:28px auto;border:4px solid #2e1065;overflow:hidden;background:#050505;';
   function layer(src,z){
@@ -904,16 +899,17 @@ footer .fbrand span{color:var(--acid)}
     im.style.cssText='position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block;margin:0;padding:0;border:0;image-rendering:pixelated;transition:opacity .45s ease;opacity:'+(z?'1':'0')+';z-index:'+z+';';
     wrap.appendChild(im);return im;
   }
-  var front=layer(frames[0],2),back=layer(frames[1],1),i=0,busy=false;
+  var front=layer(srcOf(current),2),back=layer(srcOf(nextN),1),busy=false;
   old.parentNode.replaceChild(wrap,old);
   setInterval(function(){
     if(busy)return;busy=true;
-    var next=(i+1)%frames.length;
-    back.src=frames[next];
+    back.src=srcOf(nextN);
     var swap=function(){
       back.style.zIndex='2';front.style.zIndex='1';
       back.style.opacity='1';front.style.opacity='0';
-      var t=front;front=back;back=t;i=next;busy=false;
+      var t=front;front=back;back=t;current=nextN;nextN=pickNext();
+      var p=new Image();p.src=srcOf(nextN);if(p.decode)p.decode().catch(function(){});
+      busy=false;
     };
     if(back.decode)back.decode().then(swap).catch(swap);else swap();
   },1900);
