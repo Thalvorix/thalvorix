@@ -1373,3 +1373,29 @@ selectStrat("Hunter");
   });
 })();
 </script>
+
+<script>
+(function(){
+  // Solana NFT ticker: small collection logo/icon before every name.
+  function fav(d){return 'https://www.google.com/s2/favicons?domain='+d+'&sz=64';}
+  var C=[
+    {name:'Mad Lads',floor:75,img:'https://coin-images.coingecko.com/nft_contracts/images/3187/small/mad-lads.png'},
+    {name:'Solana Monkey Business',floor:28,img:fav('solanamonkey.business')},
+    {name:'DeGods',floor:8,img:fav('degods.com')},
+    {name:'Tensorians',floor:18,img:fav('tensor.trade')},
+    {name:'Claynosaurz',floor:12,img:fav('claynosaurz.com')},
+    {name:'Okay Bears',floor:6,img:fav('okaybears.com')},
+    {name:'Aurory',floor:3,img:fav('aurory.io')},
+    {name:'Famous Fox Federation',floor:4,img:fav('famousfoxes.com')},
+    {name:'Blocksmith Labs',floor:2,img:fav('blocksmithlabs.io')},
+    {name:'y00ts',floor:5,img:fav('y00ts.com')}
+  ];
+  var track=document.querySelector('.ticker-track');if(!track)return;
+  function render(){
+    var items=C.map(function(c){return '<span style="margin:0 22px;"><img src="'+c.img+'" alt="'+c.name+'" width="18" height="18" style="width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px;object-fit:cover;background:#1b0f45;" onerror="this.style.display=\'none\'"><b>'+c.name+'</b> (Solana) floor '+c.floor+' SOL</span>';}).join('');
+    track.innerHTML=items+items;track.style.animation='tick 90s linear infinite';
+  }
+  render();
+  setInterval(function(){if(track.querySelectorAll('img').length<10)render();},3000);
+})();
+</script>
