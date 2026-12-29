@@ -424,6 +424,16 @@ footer .fbrand span{color:var(--acid)}
   '#squbit-style .grid img{aspect-ratio:1/1!important;object-fit:contain!important}'+
   '.hero-art img{object-fit:contain!important}';
   document.head.appendChild(style);
+  var img=document.querySelector('#sq-hero img');
+  if(img){
+    var frames=[1,2,3,4],i=0;
+    img.style.transition='opacity .4s ease';
+    img.src='https://thalvorix.xyz/nft/images/1.webp';
+    setInterval(function(){
+      img.style.opacity='0';
+      setTimeout(function(){i=(i+1)%frames.length;img.src='https://thalvorix.xyz/nft/images/'+frames[i]+'.webp';img.style.opacity='1';},400);
+    },1900);
+  }
 })();
 </script>
 </body>
