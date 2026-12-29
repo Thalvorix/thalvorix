@@ -241,8 +241,8 @@ footer .fbrand span{color:var(--acid)}
           <div class="row"><span class="k">The wallet (agent wallet)</span><span class="v">Its own cash register</span></div>
           <div class="row"><span class="k">When you sell</span><span class="v">Agent + wallet + balance move</span></div>
         </div>
-        <p class="hint" style="margin-top:20px">After minting, fund your agent's agent wallet with ETH or USDT from the dashboard below and it goes to work. You can top up or withdraw at any time, and every transaction it makes is public on-chain.</p>
-        <a class="btn ghost" href="#dashboard" style="margin-top:10px">Open Thxink dashboard ↓</a>
+        <p class="hint" hidden style="display:none;margin-top:20px">After minting, fund your agent's agent wallet with ETH or USDT from the dashboard below and it goes to work. You can top up or withdraw at any time, and every transaction it makes is public on-chain.</p>
+        <a class="btn ghost" href="#dashboard" hidden style="display:none;margin-top:10px" aria-hidden="true" tabindex="-1">Open Thxink dashboard ↓</a>
       </div>
     </div>
   </div>
@@ -278,7 +278,7 @@ footer .fbrand span{color:var(--acid)}
   </div>
 </section>
 
-<section id="dashboard" class="band">
+<section id="dashboard" class="band" hidden style="display:none" aria-hidden="true">
   <div class="wrap">
     <div class="sec-head"><h2>Thxink dashboard</h2></div>
     <p class="sec-sub">Load your agent, check its wallet, <b>fund it, or withdraw back to your own wallet</b>. Only the NFT owner can withdraw — the agent's wallet answers to whoever holds the deed.</p>
