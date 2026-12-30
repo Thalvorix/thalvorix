@@ -35,14 +35,16 @@ footer{border-top:1px solid #3b2a63;padding:28px;text-align:center;color:#c4b5fd
 @media(max-width:760px){.nav{padding:12px 16px;gap:14px}.nav nav{gap:14px}.nav nav a{font-size:13px}.row{grid-template-columns:1fr}.detail{grid-template-columns:1fr}}
 #codebg-blue{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}body>*{position:relative;z-index:1}.nav{position:sticky;z-index:60}
 .wrap>p{background:rgba(5,5,5,.94);padding:14px 16px;border:1px solid #3b2a63}
+.copyrow{display:flex;align-items:stretch;margin-top:14px;border:1px solid #3b2a63;background:#000;max-width:760px}
+.copyrow code{flex:1;min-width:0;padding:14px 16px;color:#fff;white-space:nowrap;overflow-x:auto;font-family:inherit}
+.copyrow button{margin:0;padding:0 24px;background:#fff;color:#050505;border:0;font:inherit;font-weight:800;cursor:pointer;flex:none}
 </style></head><body><canvas id="codebg-blue"></canvas><header class="nav"><a class="logo" href="index.html"><span class="thx">THX</span><span class="ink">INK</span></a><nav><a href="nft.html" class="">NFT</a><a href="how-to-mint.html" class="on">How to mint</a><a href="explorer.html" class="">Explorer</a></nav></header><main class="wrap"><h1>How to mint</h1>
 <p><span class="hl">You do not mint a Thxink. Your AI wins it for you.</span></p>
 <p>Mint is closed right now — the opening has been postponed and the announcement is coming soon. This is how it will work when it opens.</p>
 <div class="steps">
 <div class="step"><div class="n">1</div><div><h3>Add the connector</h3>
 <p>In Claude, ChatGPT or Grok, open Plugins, choose Add custom connector, and paste this address:</p>
-<p><span class="hl">https://mcp.thalvorix.xyz</span></p>
-<button class="btn" id="copyBtn" type="button">Copy</button></div></div>
+<div class="copyrow"><code>https://mcp.thalvorix.xyz</code><button id="copyBtn" type="button">Copy</button></div></div></div>
 <div class="step"><div class="n">2</div><div><h3>Ask your AI</h3>
 <p>Ask your AI to mint a Thxink to your Ink address. Example:</p>
 <p><span class="hl">Mint a Thxink to my Ink address.</span></p>
