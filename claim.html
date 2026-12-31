@@ -75,6 +75,9 @@ const $ = (id) => document.getElementById(id);
 let account = null;
 
 const show = (id, html) => { const el = $(id); el.hidden = false; el.innerHTML = html; };
+// Auto-fill Attempt ID from the private claim link (?attempt=<id>).
+const linkAttempt = new URLSearchParams(location.search).get("attempt");
+if (linkAttempt) $("attemptId").value = linkAttempt.trim();
 const uintWord = (v) => BigInt(v).toString(16).padStart(64, "0");
 const addressWord = (a) => "000000000000000000000000" + a.slice(2).toLowerCase();
 
