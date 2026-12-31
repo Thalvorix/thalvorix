@@ -27,8 +27,8 @@
 <body>
 <main>
   <h1>THALVORIX</h1>
-  <p class="sub">Deploy the THALVORIX ERC-721 contract on Ink (chainId 57073).
-     Supply 2,222 &middot; free mint by voucher only &middot; royalty 2.5%.</p>
+  <p class="sub">Deploy the THALVORIX ERC-721 contract on Ink (chainId 57073)
+     Supply 2,222 &middot; free mint by voucher only &middot; royalty 2.5%</p>
 
   <button id="connect">1. Connect wallet</button>
   <div class="box" id="walletBox" hidden></div>
@@ -82,13 +82,13 @@ async function ensureInk() {
 }
 
 $("connect").onclick = async () => {
-  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found. Install MetaMask (or another EVM wallet) and reload.</span>'); return; }
+  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found Install MetaMask (or another EVM wallet) and reload</span>'); return; }
   try {
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     account = accounts[0];
     await ensureInk();
     const chainId = await window.ethereum.request({ method: "eth_chainId" });
-    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink (chainId " + parseInt(chainId, 16) + "). Switch to Ink and try again.");
+    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink (chainId " + parseInt(chainId, 16) + ") Switch to Ink and try again");
     const balance = BigInt(await window.ethereum.request({ method: "eth_getBalance", params: [account, "latest"] }));
     show("walletBox", 'Connected: <code>' + account + '</code><br>Network: Ink (57073)<br>Balance: ' + formatEth(balance) + ' ETH');
     if (!$("owner").value) $("owner").value = account;
@@ -102,7 +102,7 @@ $("connect").onclick = async () => {
 function buildDeployData() {
   const owner = $("owner").value, royalty = $("royalty").value, signer = $("signer").value;
   for (const [label, v] of [["Owner", owner], ["Royalty receiver", royalty], ["Signer", signer]]) {
-    if (!isAddress(v)) throw new Error(label + " address is not a valid 0x address.");
+    if (!isAddress(v)) throw new Error(label + " address is not a valid 0x address");
   }
   return BYTECODE + addressWord(owner) + addressWord(royalty) + addressWord(signer);
 }
@@ -120,7 +120,7 @@ $("estimate").onclick = async () => {
       "Estimated deploy gas: <b>" + gas.toString() + "</b><br>" +
       "Current gas price: <b>" + (Number(gasPrice) / 1e9).toFixed(6) + " gwei</b><br>" +
       "Estimated L2 cost: <b>" + formatEth(cost) + " ETH</b><br>" +
-      '<span class="dim">Ink also charges a small L1 data fee on top; your wallet shows the final total before you sign. Nothing is sent until you press Deploy and confirm in your wallet.</span>');
+      '<span class="dim">Ink also charges a small L1 data fee on top; your wallet shows the final total before you sign Nothing is sent until you press Deploy and confirm in your wallet</span>');
     $("deploy").disabled = false;
   } catch (e) {
     show("estimateBox", '<span class="err">' + (e.message || e) + '</span>');
@@ -142,20 +142,20 @@ $("deploy").onclick = async () => {
       receipt = await window.ethereum.request({ method: "eth_getTransactionReceipt", params: [txHash] });
       if (!receipt) await new Promise((r) => setTimeout(r, 2000));
     }
-    if (!receipt) throw new Error("No receipt after 4 minutes. Check the transaction on the Ink explorer.");
+    if (!receipt) throw new Error("No receipt after 4 minutes Check the transaction on the Ink explorer");
     if (receipt.status !== "0x1" || !receipt.contractAddress) {
-      throw new Error("Deploy transaction failed on-chain. Do not retry blindly; check the explorer first.");
+      throw new Error("Deploy transaction failed on-chain Do not retry blindly; check the explorer first");
     }
     const addr = receipt.contractAddress;
     show("resultBox",
-      '<span class="ok"><b>Contract deployed.</b></span><br>' +
+      '<span class="ok"><b>Contract deployed</b></span><br>' +
       'Contract address: <code>' + addr + '</code><br>' +
       'Gas used: ' + BigInt(receipt.gasUsed).toString() + '<br>' +
       'Explorer: <a href="https://explorer.inkonchain.com/address/' + addr + '" style="color:#a78bfa">explorer.inkonchain.com/address/' + addr + '</a><br><br>' +
       '<b>Next steps</b><br>' +
-      '1. Set the MCP Worker var <code>CONTRACT_ADDRESS=' + addr + '</code> and redeploy the Worker.<br>' +
-      '2. Make sure the Worker secret <code>VOUCHER_SIGNER_PRIVATE_KEY</code> matches the signer address you entered above.<br>' +
-      '3. Winners can then claim at the claim page. Do not deploy a second contract.');
+      '1. Set the MCP Worker var <code>CONTRACT_ADDRESS=' + addr + '</code> and redeploy the Worker<br>' +
+      '2. Make sure the Worker secret <code>VOUCHER_SIGNER_PRIVATE_KEY</code> matches the signer address you entered above<br>' +
+      '3. Winners can then claim at the claim page Do not deploy a second contract');
     $("deploy").disabled = true;
   } catch (e) {
     show("resultBox", '<span class="err">' + (e.message || e) + '</span>');

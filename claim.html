@@ -41,9 +41,9 @@
 <header class="topnav"><a class="logo" href="/"><span class="thx">THX</span><span class="ink">INK</span></a><nav><a href="/nft">NFT</a><a href="/mint">How to mint</a><a href="/explorer">Explorer</a></nav></header>
 <main>
   <h1><span class="thx">THX</span><span class="ink">INK</span></h1>
-  <p class="sub">You won the challenge. Claim your free mint on Ink (chainId 57073):
+  <p class="sub">You won the challenge Claim your free mint on Ink (chainId 57073):
      connect the same wallet you used for the attempt, get your signed voucher,
-     and send the mint transaction. You pay only the Ink network gas.</p>
+     and send the mint transaction You pay only the Ink network gas</p>
 
   <button id="connect">1. Connect wallet</button>
   <div class="box" id="walletBox" hidden></div>
@@ -118,13 +118,13 @@ function encodeMint(voucher, signature) {
 }
 
 $("connect").onclick = async () => {
-  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found. Install MetaMask (or another EVM wallet) and reload.</span>'); return; }
+  if (!window.ethereum) { show("walletBox", '<span class="err">No wallet found Install MetaMask (or another EVM wallet) and reload</span>'); return; }
   try {
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     account = accounts[0];
     await ensureInk();
     const chainId = await window.ethereum.request({ method: "eth_chainId" });
-    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink. Switch to Ink (57073) and try again.");
+    if (chainId !== INK.chainId) throw new Error("Wallet is not on Ink Switch to Ink (57073) and try again");
     show("walletBox", 'Connected: <code>' + account + '</code><br>Network: Ink (57073)');
     $("claim").disabled = false;
   } catch (e) {
@@ -134,7 +134,7 @@ $("connect").onclick = async () => {
 
 $("claim").onclick = async () => {
   const attemptId = $("attemptId").value.trim();
-  if (!attemptId) { show("resultBox", '<span class="err">Enter your attempt ID first.</span>'); return; }
+  if (!attemptId) { show("resultBox", '<span class="err">Enter your attempt ID first</span>'); return; }
   $("claim").disabled = true;
   try {
     await ensureInk();
@@ -144,10 +144,10 @@ $("claim").onclick = async () => {
       throw new Error(claim.message || claim.error);
     }
     if (claim.voucher.wallet.toLowerCase() !== account.toLowerCase()) {
-      throw new Error("Voucher is bound to a different wallet (" + claim.voucher.wallet + "). Connect that wallet.");
+      throw new Error("Voucher is bound to a different wallet (" + claim.voucher.wallet + ") Connect that wallet");
     }
     show("resultBox",
-      "Voucher received for <b>THXINK #" + claim.voucher.tokenId + "</b>.<br>" +
+      "Voucher received for <b>THXINK #" + claim.voucher.tokenId + "</b><br>" +
       "Confirm the mint transaction in your wallet (free mint, gas only)...");
     const data = encodeMint(claim.voucher, claim.signature);
     const txHash = await window.ethereum.request({
@@ -161,15 +161,15 @@ $("claim").onclick = async () => {
       receipt = await window.ethereum.request({ method: "eth_getTransactionReceipt", params: [txHash] });
       if (!receipt) await new Promise((r) => setTimeout(r, 2000));
     }
-    if (!receipt) throw new Error("No receipt after 4 minutes. Check the transaction on the Ink explorer, then use mint_status.");
+    if (!receipt) throw new Error("No receipt after 4 minutes Check the transaction on the Ink explorer, then use mint_status");
     if (receipt.status !== "0x1") {
-      throw new Error("Mint transaction failed on-chain. Your entitlement is still valid; press the button again for a fresh voucher.");
+      throw new Error("Mint transaction failed on-chain Your entitlement is still valid; press the button again for a fresh voucher");
     }
     // Tell the MCP server so the entitlement is marked minted.
     let recorded = "";
     try {
       const sub = await mcpCall("submit_mint", { attemptId, wallet: account, txHash });
-      recorded = sub.minted ? " Recorded by the MCP server." : "";
+      recorded = sub.minted ? " Recorded by the MCP server" : "";
     } catch { /* on-chain mint already succeeded; mint_status reconciles */ }
     show("resultBox",
       '<span class="ok"><b>Minted: THXINK #' + claim.voucher.tokenId + '</b></span><br>' +
